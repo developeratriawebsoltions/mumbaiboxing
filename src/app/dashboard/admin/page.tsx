@@ -11,6 +11,7 @@ import {
   CreditCard,
   Award,
   ClipboardList,
+  ClipboardPenLine,
   ArrowRight,
   CheckCircle2,
   Clock3,
@@ -33,6 +34,7 @@ type DashboardData = {
     totalReferees: number;
     totalAcademies: number;
     totalTournaments: number;
+    pendingProfileChanges: number;
     totalDocuments: number;
     totalCertificates: number;
     totalTournamentEntries: number;
@@ -479,13 +481,21 @@ function AdminDashboardContent() {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-7 gap-4">
 
           <ManagementLink
             href="/dashboard/admin/boxers"
             icon={Users}
             label="Boxers"
             count={data.stats.totalBoxers}
+          />
+
+          <ManagementLink
+            href="/dashboard/admin/profile-changes"
+            icon={ClipboardPenLine}
+            label="Profile Changes"
+            count={data.stats.pendingProfileChanges}
+            subtitle="pending approval"
           />
 
           <ManagementLink

@@ -41,6 +41,15 @@ type BoxerForm = {
   ageGroup: string;
 };
 
+type PendingProfileChange = {
+  id: number;
+  name: string;
+  dob: string | null;
+  weight: string | null;
+  ageGroup: string | null;
+  requestedAt: string;
+};
+
 type Doc = {
   id: number;
   label: string;
@@ -80,6 +89,8 @@ type Boxer = {
   weight: string | null;
   ageGroup: string | null;
   rank: number | null;
+  profileEditCount: number;
+  pendingProfileChange: PendingProfileChange | null;
 
   academy: {
     name: string;
@@ -158,6 +169,7 @@ export default function BoxerDashboard() {
   const [boxer, setBoxer] = useState<Boxer | null>(null);
 
   const [error, setError] = useState("");
+  const [profileSaveMessage, setProfileSaveMessage] = useState("");
 
   const [loading, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
@@ -490,7 +502,7 @@ export default function BoxerDashboard() {
      ========================================================= */
 
   function openProfileEditor() {
-    if (!boxer) return;
+    if (!boxer || boxer.pendingProfileChange) return;
 
     setForm({
       name: boxer.name,
@@ -499,6 +511,7 @@ export default function BoxerDashboard() {
       ageGroup: boxer.ageGroup || "",
     });
     setError("");
+    setProfileSaveMessage("");
     setIsEditing(true);
   }
 
@@ -525,7 +538,35 @@ export default function BoxerDashboard() {
         throw new Error(data?.error || "Failed to save profile.");
       }
 
-      setBoxer((current) => (current ? { ...current, ...data } : current));
+      if (data.pendingApproval) {
+        setBoxer((current) => (
+          current
+            ? {
+                ...current,
+                pendingProfileChange: {
+                  id: data.request.id,
+                  requestedAt: data.request.requestedAt,
+                  name: form.name,
+                  dob: form.dob || null,
+                  weight: form.weight || null,
+                  ageGroup: form.ageGroup || null,
+                },
+              }
+            : current
+        ));
+        setProfileSaveMessage("Your profile change request was sent to an admin for approval.");
+      } else {
+        setBoxer((current) => (
+          current
+            ? {
+                ...current,
+                ...data.profile,
+                profileEditCount: 1,
+              }
+            : current
+        ));
+        setProfileSaveMessage("Your profile has been updated.");
+      }
       setIsEditing(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to save profile.");
@@ -1066,6 +1107,24 @@ export default function BoxerDashboard() {
           </div>
         )}
 
+        {boxer?.pendingProfileChange && (
+          <div className="flex flex-wrap items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            <Clock3 size={18} className="mt-0.5 shrink-0 text-amber-600" />
+            <div>
+              <p className="font-bold">Profile change awaiting admin approval</p>
+              <p className="mt-0.5 text-amber-800">
+                Your current profile and certificate stay unchanged until an admin reviews your request.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {profileSaveMessage && !boxer?.pendingProfileChange && (
+          <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
+            {profileSaveMessage}
+          </div>
+        )}
+
         {boxer && (
           <>
             {/* =================================================
@@ -1197,6 +1256,8 @@ export default function BoxerDashboard() {
                       <button
                         type="button"
                         onClick={openProfileEditor}
+                        disabled={Boolean(boxer.pendingProfileChange)}
+                        title={boxer.pendingProfileChange ? "A profile change is already awaiting admin approval" : undefined}
                         className="
                           ml-auto
                           inline-flex
@@ -1216,10 +1277,17 @@ export default function BoxerDashboard() {
                           hover:border-red-200
                           hover:bg-red-50
                           hover:text-red-700
+                          disabled:cursor-not-allowed
+                          disabled:bg-amber-50
+                          disabled:text-amber-700
                         "
                       >
-                        <Pencil size={15} strokeWidth={2.2} />
-                        Edit Profile
+                        {boxer.pendingProfileChange ? (
+                          <Clock3 size={15} strokeWidth={2.2} />
+                        ) : (
+                          <Pencil size={15} strokeWidth={2.2} />
+                        )}
+                        {boxer.pendingProfileChange ? "Approval Pending" : "Edit Profile"}
                       </button>
                     </div>
 
@@ -4102,7 +4170,9 @@ export default function BoxerDashboard() {
             <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
               <div>
                 <p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-red-600">Member Information</p>
-                <h3 id="edit-profile-title" className="mt-1 text-xl font-black text-[#0b1729]">Edit Profile</h3>
+                <h3 id="edit-profile-title" className="mt-1 text-xl font-black text-[#0b1729]">
+                  {boxer && boxer.profileEditCount > 0 ? "Request Profile Change" : "Edit Profile"}
+                </h3>
               </div>
               <button
                 type="button"
@@ -4158,6 +4228,12 @@ export default function BoxerDashboard() {
               </div>
             </div>
 
+            {boxer && boxer.profileEditCount > 0 && (
+              <p className="px-6 text-sm leading-6 text-slate-500">
+                Your first profile update was used. This change will be sent to an admin and applied only after approval.
+              </p>
+            )}
+
             <div className="flex justify-end gap-3 border-t border-slate-100 bg-slate-50/70 px-6 py-4">
               <button
                 type="button"
@@ -4172,7 +4248,11 @@ export default function BoxerDashboard() {
                 disabled={saving}
                 className="h-10 rounded-xl bg-red-600 px-5 text-sm font-bold text-white shadow-sm transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {saving ? "Saving..." : "Save Changes"}
+                {saving
+                  ? "Submitting..."
+                  : boxer && boxer.profileEditCount > 0
+                    ? "Submit for Approval"
+                    : "Save Changes"}
               </button>
             </div>
           </div>

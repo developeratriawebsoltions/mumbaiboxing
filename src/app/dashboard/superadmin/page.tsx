@@ -14,6 +14,7 @@ import {
   XCircle,
   ArrowRight,
   CalendarDays,
+  ClipboardCheck,
 } from "lucide-react";
 import DashboardLayout from "@/Components/layout/DashboardLayout";
 import PageSpinner from "@/Components/ui/PageSpinner";
@@ -83,6 +84,12 @@ const managementLinks = [
     description: "Manage tournaments",
     href: "/dashboard/admin/tournaments",
     icon: Trophy,
+  },
+  {
+    title: "Profile Changes",
+    description: "Approve or reject boxer profile updates",
+    href: "/dashboard/admin/profile-changes",
+    icon: ClipboardCheck,
   },
   {
     title: "Documents",

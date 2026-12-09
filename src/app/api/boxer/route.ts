@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { verifyToken } from "@/lib/jwt";
 import { isMedicalDocumentLabel } from "@/lib/medical-documents";
@@ -167,6 +168,18 @@ export async function GET(req: NextRequest) {
       );
     }
 
+    const pendingProfileChange = await prisma.boxer_profile_change_request.findFirst({
+      where: { boxerId: boxer.id, status: "PENDING" },
+      select: {
+        id: true,
+        name: true,
+        dob: true,
+        weight: true,
+        ageGroup: true,
+        requestedAt: true,
+      },
+    });
+
     /*
      * Get account + membership information.
      */
@@ -205,6 +218,8 @@ export async function GET(req: NextRequest) {
        */
       id: boxer.id,
       userId: user.id,
+      profileEditCount: boxer.profileEditCount,
+      pendingProfileChange,
 
       name: boxer.name,
       dob: boxer.dob,
@@ -324,7 +339,7 @@ export async function PATCH(req: NextRequest) {
 
     const boxer = await prisma.boxer.findUnique({
       where: { userId: payload.id },
-      select: { id: true },
+      select: { id: true, profileEditCount: true },
     });
 
     if (!boxer) {
@@ -353,35 +368,82 @@ export async function PATCH(req: NextRequest) {
       }
     }
 
-    const updated = await prisma.$transaction(async (tx) => {
-      const profile = await tx.boxer.update({
-        where: { id: boxer.id },
+    const result = await prisma.$transaction(async (tx) => {
+      if (boxer.profileEditCount === 0) {
+        const firstEdit = await tx.boxer.updateMany({
+          where: { id: boxer.id, profileEditCount: 0 },
+          data: {
+            name,
+            dob: parsedDob,
+            weight,
+            ageGroup,
+            profileEditCount: { increment: 1 },
+          },
+        });
+
+        if (firstEdit.count === 1) {
+          await tx.certificate.updateMany({
+            where: {
+              OR: [{ boxerId: boxer.id }, { userId: payload.id }],
+            },
+            data: { memberName: name },
+          });
+
+          return {
+            pendingApproval: false,
+            alreadyPending: false,
+            profile: { name, dob: parsedDob, weight, ageGroup },
+          };
+        }
+      }
+
+      const existingRequest = await tx.boxer_profile_change_request.findFirst({
+        where: { boxerId: boxer.id, status: "PENDING" },
+        select: { id: true },
+      });
+
+      if (existingRequest) {
+        return { pendingApproval: true, alreadyPending: true };
+      }
+
+      const request = await tx.boxer_profile_change_request.create({
         data: {
+          boxerId: boxer.id,
+          pendingBoxerId: boxer.id,
           name,
           dob: parsedDob,
           weight,
           ageGroup,
         },
-        select: {
-          name: true,
-          dob: true,
-          weight: true,
-          ageGroup: true,
-        },
+        select: { id: true, requestedAt: true },
       });
 
-      await tx.certificate.updateMany({
-        where: {
-          OR: [{ boxerId: boxer.id }, { userId: payload.id }],
-        },
-        data: { memberName: profile.name },
-      });
-
-      return profile;
+      return {
+        pendingApproval: true,
+        alreadyPending: false,
+        request: { ...request, name, dob: parsedDob, weight, ageGroup },
+      };
     });
 
-    return NextResponse.json(updated);
+    if (result.alreadyPending) {
+      return NextResponse.json(
+        { error: "A profile change request is already awaiting admin approval." },
+        { status: 409 }
+      );
+    }
+
+    return NextResponse.json(result);
   } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      return NextResponse.json(
+        { error: "A profile change request is already awaiting admin approval." },
+        { status: 409 }
+      );
+    }
+
     console.error("Boxer profile update API error:", error);
     return NextResponse.json(
       { error: "Failed to update boxer profile." },

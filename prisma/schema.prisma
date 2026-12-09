@@ -41,18 +41,40 @@ model boxer {
   academyId        Int?
   rank             Int?
   membershipExpiry DateTime?
+  profileEditCount Int       @default(0)
   createdAt        DateTime  @default(now())
 
-  academy           academy?                   @relation(fields: [academyId], references: [id], map: "Boxer_academyId_fkey")
-  user              user                       @relation(fields: [userId], references: [id], map: "Boxer_userId_fkey")
-  certificate       certificate[]
-  medical           medical?
-  payment           payment[]
-  tournamententry   tournamententry[]
-  tournamentHistory boxer_tournament_history[]
-  points            boxer_points[]
+  academy                academy?                   @relation(fields: [academyId], references: [id], map: "Boxer_academyId_fkey")
+  user                   user                       @relation(fields: [userId], references: [id], map: "Boxer_userId_fkey")
+  certificate            certificate[]
+  medical                medical?
+  payment                payment[]
+  tournamententry        tournamententry[]
+  tournamentHistory      boxer_tournament_history[]
+  profileChangeRequests boxer_profile_change_request[]
+  points                 boxer_points[]
 
   @@index([academyId], map: "Boxer_academyId_fkey")
+}
+
+model boxer_profile_change_request {
+  id              Int       @id @default(autoincrement())
+  boxerId         Int
+  pendingBoxerId  Int?      @unique
+  name            String
+  dob             DateTime?
+  weight          String?
+  ageGroup        String?
+  status          String    @default("PENDING")
+  rejectionReason String?   @db.Text
+  requestedAt     DateTime  @default(now())
+  reviewedAt      DateTime?
+  reviewedBy      Int?
+
+  boxer boxer @relation(fields: [boxerId], references: [id], onDelete: Cascade)
+
+  @@index([boxerId])
+  @@index([status, requestedAt])
 }
 
 model certificate {

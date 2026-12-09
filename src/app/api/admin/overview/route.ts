@@ -56,6 +56,7 @@ export async function GET(req: NextRequest) {
       recentPayments,
 
       pendingDocuments,
+      pendingProfileChanges,
     ] = await Promise.all([
       prisma.boxer.count(),
 
@@ -253,6 +254,10 @@ export async function GET(req: NextRequest) {
           },
         },
       }),
+
+      prisma.boxer_profile_change_request.count({
+        where: { status: "PENDING" },
+      }),
     ]);
 
     return NextResponse.json({
@@ -262,6 +267,7 @@ export async function GET(req: NextRequest) {
         totalReferees,
         totalAcademies,
         totalTournaments,
+        pendingProfileChanges,
         totalDocuments,
         totalCertificates,
         totalTournamentEntries,
