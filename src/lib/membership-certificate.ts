@@ -320,20 +320,35 @@ export function createCertificatePdf(certificate: CertificateRecord) {
     148,
     { align: "center", maxWidth: width - 120 }
   );
+  pdf.setFontSize(10);
+  pdf.setFont("helvetica", "bold");
+  pdf.text(
+    "Registration Nos.: F-45151 (Mumbai) | MH/MUM/1736/2005/G.B.B.S.D",
+    center,
+    165,
+    { align: "center", maxWidth: width - 120 }
+  );
+  pdf.setFont("helvetica", "normal");
+  pdf.text(
+    "Registered under The Bombay Public Trusts Act, 1950",
+    center,
+    180,
+    { align: "center" }
+  );
 
   pdf.setDrawColor(231, 173, 43);
   pdf.setLineWidth(1);
-  pdf.line(center - 195, 171, center - 19, 171);
-  pdf.line(center + 19, 171, center + 195, 171);
+  pdf.line(center - 195, 197, center - 19, 197);
+  pdf.line(center + 19, 197, center + 195, 197);
   for (const offset of [-11, 0, 11]) {
     pdf.setFillColor(231, 173, 43);
     pdf.triangle(
       center + offset - 4,
-      166,
+      192,
       center + offset + 4,
-      166,
+      192,
       center + offset,
-      175,
+      201,
       "F"
     );
   }
@@ -345,26 +360,26 @@ export function createCertificatePdf(certificate: CertificateRecord) {
       ? "MEMBERSHIP CERTIFICATE"
       : certificate.type.toUpperCase(),
     center,
-    215,
+    228,
     { align: "center", maxWidth: width - 110 }
   );
 
   pdf.setTextColor(71, 85, 105);
   pdf.setFont("helvetica", "normal");
   pdf.setFontSize(14);
-  pdf.text("This certifies that", center, 243, { align: "center" });
+  pdf.text("This certifies that", center, 256, { align: "center" });
 
   pdf.setTextColor(30, 41, 59);
   pdf.setFont("helvetica", "bold");
   pdf.setFontSize(30);
-  pdf.text(certificate.memberName || "Member", center, 284, {
+  pdf.text(certificate.memberName || "Member", center, 297, {
     align: "center",
     maxWidth: width - 150,
   });
 
   pdf.setDrawColor(220, 38, 38);
   pdf.setLineWidth(1.5);
-  pdf.line(center - 170, 300, center + 170, 300);
+  pdf.line(center - 170, 313, center + 170, 313);
 
   pdf.setTextColor(71, 85, 105);
   pdf.setFont("helvetica", "normal");
@@ -374,7 +389,7 @@ export function createCertificatePdf(certificate: CertificateRecord) {
       ? `is registered as a ${certificate.membershipRole?.replace("_", " ") || "member"} of the North Bombay District Amateur Boxing Association (NBDABA).`
       : `has been awarded this certificate for ${certificate.event || certificate.type}.`,
     center,
-    330,
+    343,
     { align: "center", maxWidth: width - 100 }
   );
 
@@ -390,9 +405,9 @@ export function createCertificatePdf(certificate: CertificateRecord) {
   pdf.setFillColor(5, 23, 52);
   pdf.setDrawColor(231, 173, 43);
   pdf.setLineWidth(1.8);
-  pdf.roundedRect(center - pillWidth / 2, 348, pillWidth, 32, 16, 16, "FD");
+  pdf.roundedRect(center - pillWidth / 2, 361, pillWidth, 32, 16, 16, "FD");
   pdf.setTextColor(255, 255, 255);
-  pdf.text(membershipLabel, center, 369, {
+  pdf.text(membershipLabel, center, 382, {
     align: "center",
     maxWidth: pillWidth - 24,
   });
@@ -400,17 +415,17 @@ export function createCertificatePdf(certificate: CertificateRecord) {
   if (isMembershipCertificate) {
     pdf.setDrawColor(185, 18, 38);
     pdf.setLineWidth(1.4);
-    pdf.rect(center - 210, 396, 13, 13, "S");
-    pdf.line(center - 207, 393, center - 207, 398);
-    pdf.line(center - 200, 393, center - 200, 398);
-    pdf.line(center - 210, 401, center - 197, 401);
+    pdf.rect(center - 210, 409, 13, 13, "S");
+    pdf.line(center - 207, 406, center - 207, 411);
+    pdf.line(center - 200, 406, center - 200, 411);
+    pdf.line(center - 210, 414, center - 197, 414);
     pdf.setTextColor(15, 23, 42);
     pdf.setFont("helvetica", "bold");
     pdf.setFontSize(11);
     pdf.text(
       `Membership validity: ${dateLabel(certificate.issuedAt)} - ${dateLabel(certificate.membershipExpiresAt)}`,
       center,
-      407,
+      420,
       { align: "center", maxWidth: width - 220 }
     );
   }
@@ -419,11 +434,11 @@ export function createCertificatePdf(certificate: CertificateRecord) {
   pdf.setFontSize(11);
   if (isMembershipCertificate) {
     pdf.setFont("helvetica", "normal");
-    pdf.text(`Issued ${dateLabel(certificate.issuedAt)}`, center, 428, {
+    pdf.text(`Issued ${dateLabel(certificate.issuedAt)}`, center, 441, {
       align: "center",
     });
   } else {
-    pdf.text(`Issued ${dateLabel(certificate.issuedAt)}`, center, 407, {
+    pdf.text(`Issued ${dateLabel(certificate.issuedAt)}`, center, 420, {
       align: "center",
     });
   }
