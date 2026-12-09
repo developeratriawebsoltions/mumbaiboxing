@@ -313,3 +313,79 @@ export async function GET(req: NextRequest) {
     );
   }
 }
+
+export async function PATCH(req: NextRequest) {
+  try {
+    const payload = await getAuthenticatedUser(req);
+
+    if (!payload) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const boxer = await prisma.boxer.findUnique({
+      where: { userId: payload.id },
+      select: { id: true },
+    });
+
+    if (!boxer) {
+      return NextResponse.json({ error: "Boxer not found" }, { status: 404 });
+    }
+
+    const body = await req.json();
+    const name = typeof body?.name === "string" ? body.name.trim() : "";
+    const dob = typeof body?.dob === "string" && body.dob ? body.dob : null;
+    const weight = typeof body?.weight === "string" && body.weight.trim()
+      ? body.weight.trim()
+      : null;
+    const ageGroup = typeof body?.ageGroup === "string" && body.ageGroup.trim()
+      ? body.ageGroup.trim()
+      : null;
+
+    if (!name) {
+      return NextResponse.json({ error: "Full name is required." }, { status: 400 });
+    }
+
+    let parsedDob: Date | null = null;
+    if (dob) {
+      parsedDob = new Date(`${dob}T00:00:00.000Z`);
+      if (Number.isNaN(parsedDob.getTime())) {
+        return NextResponse.json({ error: "Invalid date of birth." }, { status: 400 });
+      }
+    }
+
+    const updated = await prisma.$transaction(async (tx) => {
+      const profile = await tx.boxer.update({
+        where: { id: boxer.id },
+        data: {
+          name,
+          dob: parsedDob,
+          weight,
+          ageGroup,
+        },
+        select: {
+          name: true,
+          dob: true,
+          weight: true,
+          ageGroup: true,
+        },
+      });
+
+      await tx.certificate.updateMany({
+        where: {
+          OR: [{ boxerId: boxer.id }, { userId: payload.id }],
+        },
+        data: { memberName: profile.name },
+      });
+
+      return profile;
+    });
+
+    return NextResponse.json(updated);
+  } catch (error) {
+    console.error("Boxer profile update API error:", error);
+    return NextResponse.json(
+      { error: "Failed to update boxer profile." },
+      { status: 500 }
+    );
+  }
+}
