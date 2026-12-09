@@ -360,7 +360,7 @@ function AdminDashboardContent() {
           </div>
 
           <div className="grid grid-cols-3 divide-x divide-slate-100">
-            <div className="p-6">
+            <Link href="/dashboard/admin/boxers?membership=active" className="p-6 hover:bg-emerald-50/50 transition group">
               <div className="flex items-center gap-2 text-emerald-600">
                 <CheckCircle2 className="w-5 h-5" />
                 <span className="text-xs font-bold uppercase tracking-wide">
@@ -368,12 +368,12 @@ function AdminDashboardContent() {
                 </span>
               </div>
 
-              <p className="mt-3 text-3xl font-extrabold text-slate-900">
+              <p className="mt-3 text-3xl font-extrabold text-slate-900 group-hover:text-emerald-700">
                 {data.memberships.active}
               </p>
-            </div>
+            </Link>
 
-            <div className="p-6">
+            <Link href="/dashboard/admin/boxers?membership=expired" className="p-6 hover:bg-red-50/50 transition group">
               <div className="flex items-center gap-2 text-red-600">
                 <AlertCircle className="w-5 h-5" />
                 <span className="text-xs font-bold uppercase tracking-wide">
@@ -381,12 +381,12 @@ function AdminDashboardContent() {
                 </span>
               </div>
 
-              <p className="mt-3 text-3xl font-extrabold text-slate-900">
+              <p className="mt-3 text-3xl font-extrabold text-slate-900 group-hover:text-red-700">
                 {data.memberships.expired}
               </p>
-            </div>
+            </Link>
 
-            <div className="p-6">
+            <Link href="/dashboard/admin/boxers?membership=pending" className="p-6 hover:bg-amber-50/50 transition group">
               <div className="flex items-center gap-2 text-amber-600">
                 <Clock3 className="w-5 h-5" />
                 <span className="text-xs font-bold uppercase tracking-wide">
@@ -394,10 +394,10 @@ function AdminDashboardContent() {
                 </span>
               </div>
 
-              <p className="mt-3 text-3xl font-extrabold text-slate-900">
+              <p className="mt-3 text-3xl font-extrabold text-slate-900 group-hover:text-amber-700">
                 {data.memberships.paymentPending}
               </p>
-            </div>
+            </Link>
           </div>
         </div>
 

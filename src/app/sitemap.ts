@@ -10,6 +10,7 @@ const publicRoutes = [
   "/governance",
   "/grievance",
   "/news",
+  "/previous-events",
   "/privacy-policy",
   "/rankings",
   "/sitemap",

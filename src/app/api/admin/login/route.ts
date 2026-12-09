@@ -65,11 +65,12 @@ export async function POST(req: NextRequest) {
     });
 
     return response;
-  } catch (error) {
-    console.error("Admin login error:", error);
+  } catch (error: unknown) {
+    const err = error as Error;
+    console.error("Admin login error:", err?.message, err?.stack);
 
     return NextResponse.json(
-      { error: "Unable to process login." },
+      { error: "Unable to process login.", detail: err?.message },
       { status: 500 }
     );
   }

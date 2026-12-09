@@ -169,12 +169,23 @@ export default function EventsPage() {
             <span className="h-[3px] w-7 rounded-full bg-[#f50919]" />
             Events
           </p>
-          <h1 className="text-[clamp(38px,4vw,52px)] font-black leading-[1.08] tracking-[-0.055em] text-[#101b2d]">
-            All <span className="text-[#f50919]">Tournaments</span>
-          </h1>
-          <p className="mt-2 text-base leading-7 text-[#75849a] sm:text-lg">
-            Browse all events and register for open tournaments.
-          </p>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h1 className="text-[clamp(38px,4vw,52px)] font-black leading-[1.08] tracking-[-0.055em] text-[#101b2d]">
+                All <span className="text-[#f50919]">Tournaments</span>
+              </h1>
+              <p className="mt-2 text-base leading-7 text-[#75849a] sm:text-lg">
+                Browse all events and register for open tournaments.
+              </p>
+            </div>
+            <Link
+              href="/previous-events"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#e1e7ef] bg-white px-5 text-sm font-bold text-[#101b2d] shadow-sm transition hover:border-[#f50919] hover:text-[#f50919]"
+            >
+              View previous event
+              <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+          </div>
         </header>
 
         {!loading && !error && (

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { verifyToken } from "@/lib/jwt";
-import { localUpload } from "@/lib/upload";
+import { atriaUpload } from "@/lib/upload";
 
 type TournamentFields = Record<
   string,
@@ -72,7 +72,7 @@ async function uploadTournamentImage(image: File | null) {
   if (!image) return null;
   const buffer = Buffer.from(await image.arrayBuffer());
   const ext = image.type === "image/png" ? "png" : image.type === "image/webp" ? "webp" : "jpg";
-  return localUpload(buffer, "mba/tournaments", `tournament-${randomUUID()}`, ext);
+  return atriaUpload(buffer, `tournament-${randomUUID()}.${ext}`, image.type);
 }
 
 async function canManageTournaments(req: NextRequest) {

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { verifyToken } from "@/lib/jwt";
 import { isMedicalDocumentLabel } from "@/lib/medical-documents";
-import { localUpload } from "@/lib/upload";
+import { atriaUpload } from "@/lib/upload";
 
 /* =========================================================
    GET /api/medical
@@ -227,7 +227,7 @@ export async function PATCH(req: NextRequest) {
     // Upload file locally
     const buffer = Buffer.from(await file.arrayBuffer());
     const ext = file.type.startsWith("image/") ? (file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg") : "pdf";
-    const url = await localUpload(buffer, `mba/${payload.id}`, docType, ext);
+    const url = await atriaUpload(buffer, `${docType}.${ext}`, file.type);
 
     const storedFileType = file.type.startsWith("image/") ? "image" : "pdf";
 

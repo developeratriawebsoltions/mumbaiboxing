@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyToken } from "@/lib/jwt";
-import { localUpload } from "@/lib/upload";
+import { atriaUpload } from "@/lib/upload";
 import { randomUUID } from "crypto";
 
 export async function POST(req: NextRequest) {
@@ -14,7 +14,7 @@ export async function POST(req: NextRequest) {
     if (!(value instanceof File) || value.size === 0) continue;
     const buffer = Buffer.from(await value.arrayBuffer());
     const ext = value.type.startsWith("image/") ? (value.type === "image/png" ? "png" : value.type === "image/webp" ? "webp" : "jpg") : "pdf";
-    const url = await localUpload(buffer, `mba/tournament-forms/${payload.id}`, `${key}-${randomUUID()}`, ext);
+    const url = await atriaUpload(buffer, `${key}-${randomUUID()}.${ext}`, value.type);
     urls[key] = url;
   }
 

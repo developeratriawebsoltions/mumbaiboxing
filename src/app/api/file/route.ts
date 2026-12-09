@@ -19,12 +19,12 @@ export async function GET(req: NextRequest) {
     return new NextResponse("Missing id or path", { status: 400 });
   }
 
-  // If it's still an old http URL (legacy), redirect
+  // Atria or any external URL — redirect directly
   if (relativePath.startsWith("http")) {
     return NextResponse.redirect(relativePath);
   }
 
-  // Serve local file from public/uploads
+  // Legacy: serve local file from public/uploads
   const absolutePath = path.join(process.cwd(), "public", relativePath);
 
   if (!fs.existsSync(absolutePath)) {

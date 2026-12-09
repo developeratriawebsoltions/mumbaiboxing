@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { localUpload } from "@/lib/upload";
+import { atriaUpload } from "@/lib/upload";
 
 export async function POST(req: NextRequest) {
   try {
@@ -36,9 +36,8 @@ export async function POST(req: NextRequest) {
 
       try {
         const buffer = Buffer.from(await file.arrayBuffer());
-        const ext = file.type.startsWith("image/") ? (file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg") : "pdf";
         const storedFileType = file.type.startsWith("image/") ? "image" : "pdf";
-        const url = await localUpload(buffer, `mba/${userId}`, key, ext);
+        const url = await atriaUpload(buffer, `${key}-${userId}`, file.type);
 
         await prisma.document.upsert({
           where: { userId_label: { userId: parseInt(userId), label: key } },

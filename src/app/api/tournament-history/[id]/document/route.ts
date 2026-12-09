@@ -1,20 +1,30 @@
-import { readFile } from "fs/promises";
-import path from "path";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { verifyToken } from "@/lib/jwt";
 
-const PRIVATE_UPLOADS_ROOT = path.join(
-  process.cwd(),
-  "private_uploads",
-  "tournament-history"
-);
+const ATRIA_BASE_URL = process.env.ATRIA_BASE_URL!;
+const ATRIA_API_KEY = process.env.ATRIA_API_KEY!;
 
-const CONTENT_TYPES: Record<string, string> = {
-  ".pdf": "application/pdf",
-  ".jpg": "image/jpeg",
-  ".png": "image/png",
-};
+async function getAtriaFileId(fileUrl: string): Promise<string | null> {
+  // Atria URL format: https://domain/api/serve/uuid.ext
+  const match = fileUrl.match(/\/api\/serve\/([^.]+)/);
+  return match ? match[1] : null;
+}
+
+async function getSignedUrl(fileId: string): Promise<string> {
+  const res = await fetch(`${ATRIA_BASE_URL}/api/v1/files/${fileId}/signed-url`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${ATRIA_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ ttlSeconds: 300 }),
+  });
+
+  if (!res.ok) throw new Error(`Atria signed URL failed: ${res.status}`);
+  const data = await res.json();
+  return data.url as string;
+}
 
 export async function GET(
   req: NextRequest,
@@ -41,66 +51,29 @@ export async function GET(
         boxer: { select: { userId: true } },
       },
     });
+
     if (!history?.documentPath || !history.documentName) {
-      return NextResponse.json(
-        { error: "Supporting document not found." },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "Supporting document not found." }, { status: 404 });
     }
 
-    const isOwner =
-      payload.role === "boxer" && payload.id === history.boxer.userId;
+    const isOwner = payload.role === "boxer" && payload.id === history.boxer.userId;
     const isReviewer = payload.role === "superadmin";
     if (!isOwner && !isReviewer) {
       return NextResponse.json({ error: "Forbidden." }, { status: 403 });
     }
 
-    const expectedPrefix = `${history.boxer.userId}/`;
-    if (!history.documentPath.startsWith(expectedPrefix)) {
-      return NextResponse.json(
-        { error: "Supporting document is unavailable." },
-        { status: 404 }
-      );
+    // Atria URL — generate signed URL and redirect
+    if (history.documentPath.startsWith("http")) {
+      const fileId = await getAtriaFileId(history.documentPath);
+      if (!fileId) {
+        return NextResponse.json({ error: "Supporting document is unavailable." }, { status: 404 });
+      }
+      const signedUrl = await getSignedUrl(fileId);
+      return NextResponse.redirect(signedUrl);
     }
 
-    const fileName = path.basename(history.documentPath);
-    if (!/^[0-9a-f-]{36}\.(pdf|jpg|png)$/i.test(fileName)) {
-      return NextResponse.json(
-        { error: "Supporting document is unavailable." },
-        { status: 404 }
-      );
-    }
-
-    const extension = path.extname(fileName).toLowerCase();
-    const contents = await readFile(
-      path.join(PRIVATE_UPLOADS_ROOT, String(history.boxer.userId), fileName)
-    );
-    const downloadName = history.documentName
-      .replace(/[^a-zA-Z0-9._-]/g, "_")
-      .slice(0, 190);
-
-    return new NextResponse(new Uint8Array(contents), {
-      headers: {
-        "Content-Type": CONTENT_TYPES[extension],
-        "Content-Disposition": `attachment; filename="${downloadName}"`,
-        "Content-Length": String(contents.byteLength),
-        "Cache-Control": "private, no-store",
-        "X-Content-Type-Options": "nosniff",
-      },
-    });
+    return NextResponse.json({ error: "Supporting document is unavailable." }, { status: 404 });
   } catch (error) {
-    if (
-      error &&
-      typeof error === "object" &&
-      "code" in error &&
-      error.code === "ENOENT"
-    ) {
-      return NextResponse.json(
-        { error: "Supporting document not found." },
-        { status: 404 }
-      );
-    }
-
     console.error("Tournament history document access failed:", error);
     return NextResponse.json(
       { error: "Unable to retrieve the supporting document." },

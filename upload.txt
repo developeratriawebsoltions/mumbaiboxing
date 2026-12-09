@@ -1,0 +1,153 @@
+api key : atria_bb3e50b910ae588bdb8d9df4c89af79284d52e6de41982050fb9ba51889e53e5
+
+
+
+API Reference
+All external API endpoints are under /api/v1/ and require a Bearer API key.
+
+Authentication
+Every request must include an Authorization header with a valid API key. Keys are created per-project from the Projects dashboard.
+
+bash
+
+curl https://your-domain.com/api/v1/files \
+  -H "Authorization: Bearer atria_<your-api-key>"
+API keys are shown only once at creation time. Store them securely — they cannot be retrieved again.
+Upload a File
+POST
+/api/v1/files
+Upload a file via multipart/form-data. Requires upload permission.
+
+Form fields: file (required), isPublic (true/false), folderId (optional)
+
+bash
+
+curl -X POST https://your-domain.com/api/v1/files \
+  -H "Authorization: Bearer atria_<key>" \
+  -F "file=@photo.jpg" \
+  -F "isPublic=true"
+typescript
+
+const form = new FormData();
+form.append("file", fileInput.files[0]);
+form.append("isPublic", "true");
+
+const res = await fetch("https://your-domain.com/api/v1/files", {
+  method: "POST",
+  headers: { Authorization: "Bearer atria_<key>" },
+  body: form,
+});
+
+const { id, url, variants } = await res.json();
+// variants: [{ type: "thumbnail", url, width, height }, { type: "webp", url }]
+json
+
+{
+  "id": "uuid",
+  "url": "https://your-domain.com/api/serve/uuid.jpg",
+  "originalName": "photo.jpg",
+  "mimeType": "image/jpeg",
+  "size": "204800",
+  "width": 1920,
+  "height": 1080,
+  "isPublic": true,
+  "variants": [
+    { "type": "thumbnail", "url": "…/thumb_uuid.webp", "width": 300, "height": 169 },
+    { "type": "webp",      "url": "…/webp_uuid.webp",  "width": 1920, "height": 1080 }
+  ],
+  "createdAt": "2025-01-01T00:00:00.000Z"
+}
+List Files
+GET
+/api/v1/files
+Paginated list of files for the API key's project. Requires read permission.
+
+Query params: page, limit (max 100), search, type (MIME prefix e.g. image/)
+
+bash
+
+curl "https://your-domain.com/api/v1/files?page=1&limit=20&type=image/" \
+  -H "Authorization: Bearer atria_<key>"
+json
+
+{
+  "total": 142,
+  "page": 1,
+  "pages": 8,
+  "files": [ { "id": "…", "url": "…", "mimeType": "image/jpeg", … } ]
+}
+Get File Metadata
+GET
+/api/v1/files/:id
+Returns metadata and variant URLs for a single file. Requires read permission.
+
+bash
+
+curl https://your-domain.com/api/v1/files/<file-id> \
+  -H "Authorization: Bearer atria_<key>"
+Delete a File
+DELETE
+/api/v1/files/:id
+Permanently deletes the file and all variants. Requires delete permission.
+
+bash
+
+curl -X DELETE https://your-domain.com/api/v1/files/<file-id> \
+  -H "Authorization: Bearer atria_<key>"
+json
+
+{ "ok": true }
+Generate a Signed URL
+POST
+/api/v1/files/:id/signed-url
+Creates a time-limited URL for private file access. Requires read permission.
+
+Body: ttlSeconds (60–86400, default 3600)
+
+bash
+
+curl -X POST https://your-domain.com/api/v1/files/<file-id>/signed-url \
+  -H "Authorization: Bearer atria_<key>" \
+  -H "Content-Type: application/json" \
+  -d '{ "ttlSeconds": 3600 }'
+json
+
+{
+  "url": "https://your-domain.com/api/v1/signed?token=eyJ…",
+  "expiresIn": 3600,
+  "expiresAt": "2025-01-01T01:00:00.000Z"
+}
+The returned URL can be used directly in <img>, <video>, or fetch() — no Authorization header needed.
+
+Storage Usage
+GET
+/api/v1/usage
+Returns storage stats and 30-day activity for the project. Requires read permission.
+
+bash
+
+curl https://your-domain.com/api/v1/usage \
+  -H "Authorization: Bearer atria_<key>"
+json
+
+{
+  "project": { "id": "…", "name": "My App", "slug": "my-app" },
+  "storage": {
+    "usedBytes": "52428800",
+    "quotaBytes": "10737418240",
+    "budgetBytes": "85899345920",
+    "usedPercent": 0.49
+  },
+  "files": { "total": 142 },
+  "activity": [
+    { "date": "2025-01-01", "uploads": 5, "deletes": 1, "bytesUploaded": "…", "bytesDeleted": "…" }
+  ]
+}
+Error Codes
+Status	Meaning
+401	Missing or invalid API key
+403	API key lacks required permission
+404	File or resource not found
+413	File exceeds MAX_FILE_SIZE_MB limit
+415	MIME type not in allowed list
+507	Project or global storage quota exceeded

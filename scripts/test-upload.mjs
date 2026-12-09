@@ -1,22 +1,33 @@
 /**
- * Test script for local upload feature
+ * Test script for Atria Media upload
  * Run: node scripts/test-upload.mjs
  */
 
-import fs from "fs";
-import path from "path";
+import { readFileSync } from "fs";
 import { fileURLToPath } from "url";
+import path from "path";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.join(__dirname, "..");
-const UPLOAD_DIR = path.join(ROOT, "public", "uploads");
+
+// Load .env manually
+const envPath = path.join(__dirname, "..", ".env");
+const envLines = readFileSync(envPath, "utf-8").split("\n");
+for (const line of envLines) {
+  const trimmed = line.trim();
+  if (!trimmed || trimmed.startsWith("#") || trimmed.startsWith("//")) continue;
+  const eqIdx = trimmed.indexOf("=");
+  if (eqIdx === -1) continue;
+  const key = trimmed.slice(0, eqIdx).trim();
+  const val = trimmed.slice(eqIdx + 1).trim().replace(/^"|"$/g, "");
+  if (!process.env[key]) process.env[key] = val;
+}
+
+const ATRIA_BASE_URL = process.env.ATRIA_BASE_URL;
+const ATRIA_API_KEY = process.env.ATRIA_API_KEY;
 
 let passed = 0;
 let failed = 0;
-
-function log(msg) {
-  console.log(msg);
-}
+let uploadedFileId = null;
 
 function pass(test) {
   passed++;
@@ -29,176 +40,168 @@ function fail(test, reason) {
   console.log(`         Reason: ${reason}`);
 }
 
-// ─── Inline the localUpload logic (no TS needed) ───────────────────────────
-function localUpload(buffer, folder, fileName, ext) {
-  const dir = path.join(UPLOAD_DIR, folder);
-  fs.mkdirSync(dir, { recursive: true });
-  const safeName = `${fileName}.${ext}`;
-  const filePath = path.join(dir, safeName);
-  fs.writeFileSync(filePath, buffer);
-  return `/uploads/${folder}/${safeName}`;
+// ─── TEST 1: Env vars present ──────────────────────────────────────────────
+console.log("\n🔑 TEST 1: Environment variables");
+if (ATRIA_BASE_URL) pass("ATRIA_BASE_URL is set");
+else fail("ATRIA_BASE_URL is set", "Missing in .env");
+
+if (ATRIA_API_KEY) pass("ATRIA_API_KEY is set");
+else fail("ATRIA_API_KEY is set", "Missing in .env");
+
+if (!ATRIA_BASE_URL || !ATRIA_API_KEY) {
+  console.log("\n⛔ Cannot continue without env vars.\n");
+  process.exit(1);
 }
 
-// ─── TEST 1: public/uploads directory exists ───────────────────────────────
-log("\n📁 TEST 1: public/uploads directory exists");
-if (fs.existsSync(UPLOAD_DIR)) {
-  pass("public/uploads folder exists");
-} else {
-  fail("public/uploads folder exists", "Directory not found — run: mkdir public/uploads");
-}
-
-// ─── TEST 2: Upload an image file ──────────────────────────────────────────
-log("\n🖼️  TEST 2: Upload a fake image (JPG)");
+// ─── TEST 2: Upload a file ─────────────────────────────────────────────────
+console.log("\n📤 TEST 2: Upload a test image to Atria Media");
 try {
-  const fakeImage = Buffer.from("fake-image-data-jpeg");
-  const url = localUpload(fakeImage, "mba/tournaments", "tournament-test-001", "jpg");
+  // 1x1 red PNG
+  const pngBuffer = Buffer.from(
+    "89504e470d0a1a0a0000000d49484452000000010000000108020000009001" +
+    "2e00000000c4944415478016360f8cfc00000000200016e21bc330000000049454e44ae426082",
+    "hex"
+  );
 
-  if (url === "/uploads/mba/tournaments/tournament-test-001.jpg") {
-    pass("Returns correct URL path");
+  const form = new FormData();
+  const blob = new Blob([pngBuffer], { type: "image/png" });
+  form.append("file", blob, "test-upload.png");
+  form.append("isPublic", "true");
+
+  const res = await fetch(`${ATRIA_BASE_URL}/api/v1/files`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${ATRIA_API_KEY}` },
+    body: form,
+  });
+
+  const data = await res.json();
+
+  if (res.ok) {
+    pass(`Upload succeeded (HTTP ${res.status})`);
   } else {
-    fail("Returns correct URL path", `Got: ${url}`);
+    fail("Upload succeeded", `HTTP ${res.status}: ${JSON.stringify(data)}`);
   }
 
-  const savedPath = path.join(ROOT, "public", url);
-  if (fs.existsSync(savedPath)) {
-    pass("File saved to disk");
+  if (data.id) {
+    pass(`File ID returned: ${data.id}`);
+    uploadedFileId = data.id;
   } else {
-    fail("File saved to disk", `File not found at: ${savedPath}`);
+    fail("File ID returned", "No id in response");
   }
 
-  const content = fs.readFileSync(savedPath).toString();
-  if (content === "fake-image-data-jpeg") {
-    pass("File content matches original buffer");
+  if (data.url && data.url.startsWith("http")) {
+    pass(`File URL returned: ${data.url}`);
   } else {
-    fail("File content matches original buffer", `Got: ${content}`);
+    fail("File URL returned", `Got: ${JSON.stringify(data.url)}`);
+  }
+
+  if (data.mimeType === "image/png") {
+    pass("MIME type correct: image/png");
+  } else {
+    fail("MIME type correct", `Got: ${data.mimeType}`);
   }
 } catch (err) {
-  fail("Upload image test", err.message);
+  fail("Upload test", err.message);
 }
 
-// ─── TEST 3: Upload a PDF file ─────────────────────────────────────────────
-log("\n📄 TEST 3: Upload a fake PDF");
-try {
-  const fakePdf = Buffer.from("%PDF-fake-content");
-  const url = localUpload(fakePdf, "mba/1", "medical-fitness-certificate-by-mbbs-dr", "pdf");
+// ─── TEST 3: Get file metadata ─────────────────────────────────────────────
+console.log("\n📋 TEST 3: Get file metadata");
+if (uploadedFileId) {
+  try {
+    const res = await fetch(`${ATRIA_BASE_URL}/api/v1/files/${uploadedFileId}`, {
+      headers: { Authorization: `Bearer ${ATRIA_API_KEY}` },
+    });
+    const data = await res.json();
 
-  if (url === "/uploads/mba/1/medical-fitness-certificate-by-mbbs-dr.pdf") {
-    pass("Returns correct URL path for PDF");
-  } else {
-    fail("Returns correct URL path for PDF", `Got: ${url}`);
-  }
-
-  const savedPath = path.join(ROOT, "public", url);
-  if (fs.existsSync(savedPath)) {
-    pass("PDF saved to disk");
-  } else {
-    fail("PDF saved to disk", `File not found at: ${savedPath}`);
-  }
-} catch (err) {
-  fail("Upload PDF test", err.message);
-}
-
-// ─── TEST 4: Upload tournament form file ───────────────────────────────────
-log("\n📋 TEST 4: Upload tournament form file");
-try {
-  const fakeDoc = Buffer.from("tournament-form-data");
-  const url = localUpload(fakeDoc, "mba/tournament-forms/42", "aadhaar-abc123", "jpg");
-
-  if (url === "/uploads/mba/tournament-forms/42/aadhaar-abc123.jpg") {
-    pass("Returns correct URL path for tournament form");
-  } else {
-    fail("Returns correct URL path for tournament form", `Got: ${url}`);
-  }
-
-  const savedPath = path.join(ROOT, "public", url);
-  if (fs.existsSync(savedPath)) {
-    pass("Tournament form file saved to disk");
-  } else {
-    fail("Tournament form file saved to disk", `File not found at: ${savedPath}`);
-  }
-} catch (err) {
-  fail("Upload tournament form test", err.message);
-}
-
-// ─── TEST 5: Overwrite existing file ───────────────────────────────────────
-log("\n🔄 TEST 5: Overwrite existing file (same name)");
-try {
-  const original = Buffer.from("original-content");
-  const updated = Buffer.from("updated-content");
-
-  localUpload(original, "mba/overwrite-test", "doc", "pdf");
-  const url = localUpload(updated, "mba/overwrite-test", "doc", "pdf");
-
-  const savedPath = path.join(ROOT, "public", url);
-  const content = fs.readFileSync(savedPath).toString();
-
-  if (content === "updated-content") {
-    pass("File overwritten with new content");
-  } else {
-    fail("File overwritten with new content", `Got: ${content}`);
-  }
-} catch (err) {
-  fail("Overwrite test", err.message);
-}
-
-// ─── TEST 6: Nested folder auto-creation ───────────────────────────────────
-log("\n📂 TEST 6: Auto-creates nested folders");
-try {
-  const buf = Buffer.from("nested-test");
-  const url = localUpload(buf, "mba/deep/nested/folder", "file", "png");
-  const savedPath = path.join(ROOT, "public", url);
-
-  if (fs.existsSync(savedPath)) {
-    pass("Nested folders created automatically");
-  } else {
-    fail("Nested folders created automatically", `File not found at: ${savedPath}`);
-  }
-} catch (err) {
-  fail("Nested folder auto-creation", err.message);
-}
-
-// ─── TEST 7: Verify uploaded files are accessible via /uploads path ────────
-log("\n🌐 TEST 7: Verify files are inside public/ (web accessible)");
-try {
-  const testUrl = "/uploads/mba/tournaments/tournament-test-001.jpg";
-  const absolutePath = path.join(ROOT, "public", testUrl);
-
-  if (fs.existsSync(absolutePath)) {
-    pass(`File at ${testUrl} is inside public/ and web-accessible`);
-  } else {
-    fail("File web accessibility check", `Not found at: ${absolutePath}`);
-  }
-} catch (err) {
-  fail("Web accessibility check", err.message);
-}
-
-// ─── CLEANUP test files ────────────────────────────────────────────────────
-log("\n🧹 Cleaning up test files...");
-try {
-  const testDirs = [
-    path.join(UPLOAD_DIR, "mba", "tournaments"),
-    path.join(UPLOAD_DIR, "mba", "1"),
-    path.join(UPLOAD_DIR, "mba", "tournament-forms", "42"),
-    path.join(UPLOAD_DIR, "mba", "overwrite-test"),
-    path.join(UPLOAD_DIR, "mba", "deep"),
-  ];
-
-  for (const dir of testDirs) {
-    if (fs.existsSync(dir)) {
-      fs.rmSync(dir, { recursive: true, force: true });
+    if (res.ok && data.id === uploadedFileId) {
+      pass("Metadata fetch succeeded");
+    } else {
+      fail("Metadata fetch succeeded", `HTTP ${res.status}: ${JSON.stringify(data)}`);
     }
+  } catch (err) {
+    fail("Metadata fetch", err.message);
   }
-  console.log("  🗑️  Test files removed");
+} else {
+  fail("Metadata fetch", "Skipped — no file ID from upload test");
+}
+
+// ─── TEST 4: Generate signed URL ──────────────────────────────────────────
+console.log("\n🔐 TEST 4: Generate signed URL");
+if (uploadedFileId) {
+  try {
+    const res = await fetch(`${ATRIA_BASE_URL}/api/v1/files/${uploadedFileId}/signed-url`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${ATRIA_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ ttlSeconds: 300 }),
+    });
+    const data = await res.json();
+
+    if (res.ok && data.url) {
+      pass(`Signed URL generated: ${data.url.slice(0, 60)}...`);
+    } else {
+      fail("Signed URL generated", `HTTP ${res.status}: ${JSON.stringify(data)}`);
+    }
+
+    if (data.expiresIn === 300) {
+      pass("TTL is correct (300s)");
+    } else {
+      fail("TTL is correct", `Got expiresIn: ${data.expiresIn}`);
+    }
+  } catch (err) {
+    fail("Signed URL test", err.message);
+  }
+} else {
+  fail("Signed URL test", "Skipped — no file ID from upload test");
+}
+
+// ─── TEST 5: List files ────────────────────────────────────────────────────
+console.log("\n📃 TEST 5: List files");
+try {
+  const res = await fetch(`${ATRIA_BASE_URL}/api/v1/files?limit=5`, {
+    headers: { Authorization: `Bearer ${ATRIA_API_KEY}` },
+  });
+  const data = await res.json();
+
+  if (res.ok && Array.isArray(data.files)) {
+    pass(`List files succeeded — total: ${data.total}`);
+  } else {
+    fail("List files succeeded", `HTTP ${res.status}: ${JSON.stringify(data)}`);
+  }
 } catch (err) {
-  console.log(`  ⚠️  Cleanup warning: ${err.message}`);
+  fail("List files", err.message);
+}
+
+// ─── TEST 6: Delete uploaded test file ────────────────────────────────────
+console.log("\n🗑️  TEST 6: Delete test file");
+if (uploadedFileId) {
+  try {
+    const res = await fetch(`${ATRIA_BASE_URL}/api/v1/files/${uploadedFileId}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${ATRIA_API_KEY}` },
+    });
+    const data = await res.json();
+
+    if (res.ok && data.ok) {
+      pass("Test file deleted successfully");
+    } else {
+      fail("Test file deleted", `HTTP ${res.status}: ${JSON.stringify(data)}`);
+    }
+  } catch (err) {
+    fail("Delete test file", err.message);
+  }
+} else {
+  fail("Delete test file", "Skipped — no file ID");
 }
 
 // ─── SUMMARY ───────────────────────────────────────────────────────────────
-log("\n" + "─".repeat(45));
-log(`📊 RESULTS: ${passed} passed, ${failed} failed`);
+console.log("\n" + "─".repeat(45));
+console.log(`📊 RESULTS: ${passed} passed, ${failed} failed`);
 if (failed === 0) {
-  log("🎉 All tests passed! Upload feature is working correctly.");
+  console.log("🎉 All tests passed! Atria Media integration is working.");
 } else {
-  log("⚠️  Some tests failed. Please fix the issues above.");
+  console.log("⚠️  Some tests failed. Check the issues above.");
 }
-log("─".repeat(45) + "\n");
+console.log("─".repeat(45) + "\n");

@@ -2,6 +2,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import DashboardLayout from "@/Components/layout/DashboardLayout";
 import { useRole } from "@/hooks/useRole";
 import {
@@ -22,6 +23,8 @@ type Doc = {
   fileType: string;
 };
 
+type MembershipFilter = "All" | "Active" | "Expired" | "Pending";
+
 type Boxer = {
   id: number;
   name: string;
@@ -33,6 +36,8 @@ type Boxer = {
   user: {
     email: string;
     createdAt: string;
+    registrationStatus: string;
+    membershipExpiry: string | null;
     documents: Doc[];
   };
   academy: { name: string } | null;
@@ -127,6 +132,7 @@ function isImage(doc: Doc) {
 
 export default function AdminBoxersPage() {
   const role = useRole();
+  const searchParams = useSearchParams();
 
   const [boxers, setBoxers] = useState<Boxer[]>([]);
   const [loading, setLoading] = useState(true);
@@ -134,8 +140,8 @@ export default function AdminBoxersPage() {
   const [error, setError] = useState("");
 
   const [search, setSearch] = useState("");
-  const [filterMedical, setFilterMedical] =
-    useState<MedicalFilter>("All");
+  const [filterMedical, setFilterMedical] = useState<MedicalFilter>("All");
+  const [filterMembership, setFilterMembership] = useState<MembershipFilter>("All");
 
   const [docsModal, setDocsModal] = useState<{
     name: string;
@@ -181,6 +187,13 @@ export default function AdminBoxersPage() {
   }, [loadBoxers]);
 
   useEffect(() => {
+    const param = searchParams.get("membership");
+    if (param === "active") setFilterMembership("Active");
+    else if (param === "expired") setFilterMembership("Expired");
+    else if (param === "pending") setFilterMembership("Pending");
+  }, [searchParams]);
+
+  useEffect(() => {
     if (!docsModal) return;
 
     function handleEscape(event: KeyboardEvent) {
@@ -214,6 +227,7 @@ export default function AdminBoxersPage() {
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
+    const now = new Date();
 
     return boxers.filter((boxer) => {
       const matchesSearch =
@@ -231,9 +245,23 @@ export default function AdminBoxersPage() {
           ? !boxer.medical
           : boxer.medical?.fitnessStatus === filterMedical);
 
-      return matchesSearch && matchesMedical;
+      let matchesMembership = true;
+      if (filterMembership === "Active") {
+        matchesMembership =
+          boxer.user.registrationStatus === "ACTIVE" &&
+          !!boxer.user.membershipExpiry &&
+          new Date(boxer.user.membershipExpiry) > now;
+      } else if (filterMembership === "Expired") {
+        matchesMembership =
+          !!boxer.user.membershipExpiry &&
+          new Date(boxer.user.membershipExpiry) <= now;
+      } else if (filterMembership === "Pending") {
+        matchesMembership = boxer.user.registrationStatus === "PAYMENT_PENDING";
+      }
+
+      return matchesSearch && matchesMedical && matchesMembership;
     });
-  }, [boxers, search, filterMedical]);
+  }, [boxers, search, filterMedical, filterMembership]);
 
   const openDocuments = (boxer: Boxer) => {
     setPreview(null);
@@ -369,8 +397,9 @@ export default function AdminBoxersPage() {
                 </div>
               </div>
 
-              {/* FILTERS */}
+              {/* MEDICAL FILTERS */}
               <div className="mt-4 flex flex-wrap gap-2">
+                <span className="self-center text-xs font-semibold text-gray-400 mr-1">Medical:</span>
                 {filters.map((filter) => (
                   <button
                     type="button"
@@ -383,6 +412,25 @@ export default function AdminBoxersPage() {
                     }`}
                   >
                     {filter}
+                  </button>
+                ))}
+              </div>
+
+              {/* MEMBERSHIP FILTERS */}
+              <div className="mt-2 flex flex-wrap gap-2">
+                <span className="self-center text-xs font-semibold text-gray-400 mr-1">Membership:</span>
+                {(["All", "Active", "Expired", "Pending"] as MembershipFilter[]).map((f) => (
+                  <button
+                    type="button"
+                    key={f}
+                    onClick={() => setFilterMembership(f)}
+                    className={`rounded-md border px-3 py-2 text-xs font-medium transition ${
+                      filterMembership === f
+                        ? "border-gray-900 bg-gray-900 text-white"
+                        : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
+                    }`}
+                  >
+                    {f}
                   </button>
                 ))}
               </div>
@@ -415,6 +463,7 @@ export default function AdminBoxersPage() {
                   onClick={() => {
                     setSearch("");
                     setFilterMedical("All");
+                    setFilterMembership("All");
                   }}
                   className="mt-3 text-sm font-medium text-red-600 hover:underline"
                 >

@@ -1,21 +1,28 @@
-import fs from "fs";
-import path from "path";
+const ATRIA_BASE_URL = process.env.ATRIA_BASE_URL!;
+const ATRIA_API_KEY = process.env.ATRIA_API_KEY!;
 
-const UPLOAD_DIR = path.join(process.cwd(), "public", "uploads");
-
-export async function localUpload(
+export async function atriaUpload(
   buffer: Buffer,
-  folder: string,
   fileName: string,
-  ext: string
+  mimeType: string,
+  isPublic = true
 ): Promise<string> {
-  const dir = path.join(UPLOAD_DIR, folder);
-  fs.mkdirSync(dir, { recursive: true });
+  const form = new FormData();
+  const blob = new Blob([new Uint8Array(buffer)], { type: mimeType });
+  form.append("file", blob, fileName);
+  form.append("isPublic", String(isPublic));
 
-  const safeName = `${fileName}.${ext}`;
-  const filePath = path.join(dir, safeName);
-  fs.writeFileSync(filePath, buffer);
+  const res = await fetch(`${ATRIA_BASE_URL}/api/v1/files`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${ATRIA_API_KEY}` },
+    body: form,
+  });
 
-  // Return public URL path
-  return `/uploads/${folder}/${safeName}`;
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Atria upload failed (${res.status}): ${text}`);
+  }
+
+  const data = await res.json();
+  return data.url as string;
 }
