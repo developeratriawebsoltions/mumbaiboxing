@@ -59,6 +59,7 @@ const ROLE_ALLOWED: Record<string, string[]> = {
   admin: [
     "/dashboard/admin",
     "/dashboard/admin/boxers",
+    "/dashboard/admin/profile-changes",
     "/dashboard/admin/coaches",
     "/dashboard/admin/academies",
     "/dashboard/admin/tournaments",
@@ -71,6 +72,7 @@ const ROLE_ALLOWED: Record<string, string[]> = {
   superadmin: [
     "/dashboard/admin",
     "/dashboard/admin/boxers",
+    "/dashboard/admin/profile-changes",
     "/dashboard/admin/coaches",
     "/dashboard/admin/academies",
     "/dashboard/admin/tournaments",

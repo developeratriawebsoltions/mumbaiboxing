@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { verifyToken } from "@/lib/jwt";
 import { isMedicalDocumentLabel } from "@/lib/medical-documents";
@@ -167,6 +168,18 @@ export async function GET(req: NextRequest) {
       );
     }
 
+    const pendingProfileChange = await prisma.boxer_profile_change_request.findFirst({
+      where: { boxerId: boxer.id, status: "PENDING" },
+      select: {
+        id: true,
+        name: true,
+        dob: true,
+        weight: true,
+        ageGroup: true,
+        requestedAt: true,
+      },
+    });
+
     /*
      * Get account + membership information.
      */
@@ -205,6 +218,8 @@ export async function GET(req: NextRequest) {
        */
       id: boxer.id,
       userId: user.id,
+      profileEditCount: boxer.profileEditCount,
+      pendingProfileChange,
 
       name: boxer.name,
       dob: boxer.dob,
@@ -310,6 +325,129 @@ export async function GET(req: NextRequest) {
       {
         status: 500,
       }
+    );
+  }
+}
+
+export async function PATCH(req: NextRequest) {
+  try {
+    const payload = await getAuthenticatedUser(req);
+
+    if (!payload) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const boxer = await prisma.boxer.findUnique({
+      where: { userId: payload.id },
+      select: { id: true, profileEditCount: true },
+    });
+
+    if (!boxer) {
+      return NextResponse.json({ error: "Boxer not found" }, { status: 404 });
+    }
+
+    const body = await req.json();
+    const name = typeof body?.name === "string" ? body.name.trim() : "";
+    const dob = typeof body?.dob === "string" && body.dob ? body.dob : null;
+    const weight = typeof body?.weight === "string" && body.weight.trim()
+      ? body.weight.trim()
+      : null;
+    const ageGroup = typeof body?.ageGroup === "string" && body.ageGroup.trim()
+      ? body.ageGroup.trim()
+      : null;
+
+    if (!name) {
+      return NextResponse.json({ error: "Full name is required." }, { status: 400 });
+    }
+
+    let parsedDob: Date | null = null;
+    if (dob) {
+      parsedDob = new Date(`${dob}T00:00:00.000Z`);
+      if (Number.isNaN(parsedDob.getTime())) {
+        return NextResponse.json({ error: "Invalid date of birth." }, { status: 400 });
+      }
+    }
+
+    const result = await prisma.$transaction(async (tx) => {
+      if (boxer.profileEditCount === 0) {
+        const firstEdit = await tx.boxer.updateMany({
+          where: { id: boxer.id, profileEditCount: 0 },
+          data: {
+            name,
+            dob: parsedDob,
+            weight,
+            ageGroup,
+            profileEditCount: { increment: 1 },
+          },
+        });
+
+        if (firstEdit.count === 1) {
+          await tx.certificate.updateMany({
+            where: {
+              OR: [{ boxerId: boxer.id }, { userId: payload.id }],
+            },
+            data: { memberName: name },
+          });
+
+          return {
+            pendingApproval: false,
+            alreadyPending: false,
+            profile: { name, dob: parsedDob, weight, ageGroup },
+          };
+        }
+      }
+
+      const existingRequest = await tx.boxer_profile_change_request.findFirst({
+        where: { boxerId: boxer.id, status: "PENDING" },
+        select: { id: true },
+      });
+
+      if (existingRequest) {
+        return { pendingApproval: true, alreadyPending: true };
+      }
+
+      const request = await tx.boxer_profile_change_request.create({
+        data: {
+          boxerId: boxer.id,
+          pendingBoxerId: boxer.id,
+          name,
+          dob: parsedDob,
+          weight,
+          ageGroup,
+        },
+        select: { id: true, requestedAt: true },
+      });
+
+      return {
+        pendingApproval: true,
+        alreadyPending: false,
+        request: { ...request, name, dob: parsedDob, weight, ageGroup },
+      };
+    });
+
+    if (result.alreadyPending) {
+      return NextResponse.json(
+        { error: "A profile change request is already awaiting admin approval." },
+        { status: 409 }
+      );
+    }
+
+    return NextResponse.json(result);
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      return NextResponse.json(
+        { error: "A profile change request is already awaiting admin approval." },
+        { status: 409 }
+      );
+    }
+
+    console.error("Boxer profile update API error:", error);
+    return NextResponse.json(
+      { error: "Failed to update boxer profile." },
+      { status: 500 }
     );
   }
 }

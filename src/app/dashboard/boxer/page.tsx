@@ -16,6 +16,7 @@ import {
   HeartPulse,
   IndianRupee,
   Plus,
+  Pencil,
   ShieldCheck,
   Trophy,
   UserRound,
@@ -38,6 +39,15 @@ type BoxerForm = {
   dob: string;
   weight: string;
   ageGroup: string;
+};
+
+type PendingProfileChange = {
+  id: number;
+  name: string;
+  dob: string | null;
+  weight: string | null;
+  ageGroup: string | null;
+  requestedAt: string;
 };
 
 type Doc = {
@@ -79,6 +89,8 @@ type Boxer = {
   weight: string | null;
   ageGroup: string | null;
   rank: number | null;
+  profileEditCount: number;
+  pendingProfileChange: PendingProfileChange | null;
 
   academy: {
     name: string;
@@ -157,6 +169,7 @@ export default function BoxerDashboard() {
   const [boxer, setBoxer] = useState<Boxer | null>(null);
 
   const [error, setError] = useState("");
+  const [profileSaveMessage, setProfileSaveMessage] = useState("");
 
   const [loading, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
@@ -488,6 +501,20 @@ export default function BoxerDashboard() {
      SAVE PROFILE
      ========================================================= */
 
+  function openProfileEditor() {
+    if (!boxer || boxer.pendingProfileChange) return;
+
+    setForm({
+      name: boxer.name,
+      dob: boxer.dob ? boxer.dob.slice(0, 10) : "",
+      weight: boxer.weight || "",
+      ageGroup: boxer.ageGroup || "",
+    });
+    setError("");
+    setProfileSaveMessage("");
+    setIsEditing(true);
+  }
+
   async function handleSave() {
     if (!boxer) return;
     try {
@@ -511,7 +538,35 @@ export default function BoxerDashboard() {
         throw new Error(data?.error || "Failed to save profile.");
       }
 
-      setBoxer((current) => (current ? { ...current, ...data } : current));
+      if (data.pendingApproval) {
+        setBoxer((current) => (
+          current
+            ? {
+                ...current,
+                pendingProfileChange: {
+                  id: data.request.id,
+                  requestedAt: data.request.requestedAt,
+                  name: form.name,
+                  dob: form.dob || null,
+                  weight: form.weight || null,
+                  ageGroup: form.ageGroup || null,
+                },
+              }
+            : current
+        ));
+        setProfileSaveMessage("Your profile change request was sent to an admin for approval.");
+      } else {
+        setBoxer((current) => (
+          current
+            ? {
+                ...current,
+                ...data.profile,
+                profileEditCount: 1,
+              }
+            : current
+        ));
+        setProfileSaveMessage("Your profile has been updated.");
+      }
       setIsEditing(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to save profile.");
@@ -1052,6 +1107,24 @@ export default function BoxerDashboard() {
           </div>
         )}
 
+        {boxer?.pendingProfileChange && (
+          <div className="flex flex-wrap items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            <Clock3 size={18} className="mt-0.5 shrink-0 text-amber-600" />
+            <div>
+              <p className="font-bold">Profile change awaiting admin approval</p>
+              <p className="mt-0.5 text-amber-800">
+                Your current profile and certificate stay unchanged until an admin reviews your request.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {profileSaveMessage && !boxer?.pendingProfileChange && (
+          <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
+            {profileSaveMessage}
+          </div>
+        )}
+
         {boxer && (
           <>
             {/* =================================================
@@ -1179,6 +1252,43 @@ export default function BoxerDashboard() {
                         <CheckCircle2 size={15} strokeWidth={2} />
                         ACTIVE
                       </span>
+
+                      <button
+                        type="button"
+                        onClick={openProfileEditor}
+                        disabled={Boolean(boxer.pendingProfileChange)}
+                        title={boxer.pendingProfileChange ? "A profile change is already awaiting admin approval" : undefined}
+                        className="
+                          ml-auto
+                          inline-flex
+                          items-center
+                          gap-2
+                          rounded-xl
+                          border
+                          border-slate-200
+                          bg-white
+                          px-3.5
+                          py-2
+                          text-xs
+                          font-bold
+                          text-[#102039]
+                          shadow-sm
+                          transition
+                          hover:border-red-200
+                          hover:bg-red-50
+                          hover:text-red-700
+                          disabled:cursor-not-allowed
+                          disabled:bg-amber-50
+                          disabled:text-amber-700
+                        "
+                      >
+                        {boxer.pendingProfileChange ? (
+                          <Clock3 size={15} strokeWidth={2.2} />
+                        ) : (
+                          <Pencil size={15} strokeWidth={2.2} />
+                        )}
+                        {boxer.pendingProfileChange ? "Approval Pending" : "Edit Profile"}
+                      </button>
                     </div>
 
                     <div className="h-px bg-slate-100 my-5" />
@@ -4047,68 +4157,88 @@ export default function BoxerDashboard() {
       </div>
 
       {isEditing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
-          <div className="w-full max-w-xl rounded-2xl bg-white p-6 shadow-xl">
-            <div className="flex items-center justify-between mb-5">
-              <h3 className="text-xl font-bold text-black">Edit Profile</h3>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-[2px]"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="edit-profile-title"
+          onMouseDown={(event) => {
+            if (event.currentTarget === event.target) setIsEditing(false);
+          }}
+        >
+          <div className="w-full max-w-xl overflow-hidden rounded-[22px] border border-slate-200 bg-white shadow-[0_24px_80px_rgba(15,23,42,.22)]">
+            <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
+              <div>
+                <p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-red-600">Member Information</p>
+                <h3 id="edit-profile-title" className="mt-1 text-xl font-black text-[#0b1729]">
+                  {boxer && boxer.profileEditCount > 0 ? "Request Profile Change" : "Edit Profile"}
+                </h3>
+              </div>
               <button
                 type="button"
                 onClick={() => setIsEditing(false)}
-                className="text-sm text-gray-500 hover:text-black"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+                aria-label="Close profile editor"
               >
-                Close
+                <X size={18} />
               </button>
             </div>
 
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-4 p-6 md:grid-cols-2">
               <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-black mb-1">Full Name</label>
+                <label className="mb-1.5 block text-xs font-bold uppercase tracking-[.08em] text-slate-500">Full Name</label>
                 <input
                   type="text"
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-black focus:outline-none focus:ring-2 focus:ring-red-500"
+                  className="h-11 w-full rounded-xl border border-slate-200 px-3.5 text-sm font-semibold text-[#102039] outline-none transition focus:border-red-400 focus:ring-4 focus:ring-red-50"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-black mb-1">Date of Birth</label>
+                <label className="mb-1.5 block text-xs font-bold uppercase tracking-[.08em] text-slate-500">Date of Birth</label>
                 <input
                   type="date"
                   value={form.dob}
                   onChange={(e) => setForm({ ...form, dob: e.target.value })}
-                  className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-black focus:outline-none focus:ring-2 focus:ring-red-500"
+                  className="h-11 w-full rounded-xl border border-slate-200 px-3.5 text-sm font-semibold text-[#102039] outline-none transition focus:border-red-400 focus:ring-4 focus:ring-red-50"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-black mb-1">Weight Category</label>
+                <label className="mb-1.5 block text-xs font-bold uppercase tracking-[.08em] text-slate-500">Weight Category</label>
                 <input
                   type="text"
                   value={form.weight}
                   onChange={(e) => setForm({ ...form, weight: e.target.value })}
-                  className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-black focus:outline-none focus:ring-2 focus:ring-red-500"
+                  className="h-11 w-full rounded-xl border border-slate-200 px-3.5 text-sm font-semibold text-[#102039] outline-none transition focus:border-red-400 focus:ring-4 focus:ring-red-50"
                   placeholder="e.g. 75kg"
                 />
               </div>
 
               <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-black mb-1">Age Group</label>
+                <label className="mb-1.5 block text-xs font-bold uppercase tracking-[.08em] text-slate-500">Age Group</label>
                 <input
                   type="text"
                   value={form.ageGroup}
                   onChange={(e) => setForm({ ...form, ageGroup: e.target.value })}
-                  className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-black focus:outline-none focus:ring-2 focus:ring-red-500"
+                  className="h-11 w-full rounded-xl border border-slate-200 px-3.5 text-sm font-semibold text-[#102039] outline-none transition focus:border-red-400 focus:ring-4 focus:ring-red-50"
                   placeholder="e.g. U21"
                 />
               </div>
             </div>
 
-            <div className="mt-6 flex justify-end gap-3">
+            {boxer && boxer.profileEditCount > 0 && (
+              <p className="px-6 text-sm leading-6 text-slate-500">
+                Your first profile update was used. This change will be sent to an admin and applied only after approval.
+              </p>
+            )}
+
+            <div className="flex justify-end gap-3 border-t border-slate-100 bg-slate-50/70 px-6 py-4">
               <button
                 type="button"
                 onClick={() => setIsEditing(false)}
-                className="rounded-lg border border-gray-200 px-4 py-2 text-sm text-black hover:bg-gray-50"
+                className="h-10 rounded-xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-600 transition hover:bg-slate-100"
               >
                 Cancel
               </button>
@@ -4116,9 +4246,13 @@ export default function BoxerDashboard() {
                 type="button"
                 onClick={handleSave}
                 disabled={saving}
-                className="rounded-lg bg-red-600 px-4 py-2 text-sm text-white hover:bg-red-700 disabled:opacity-60"
+                className="h-10 rounded-xl bg-red-600 px-5 text-sm font-bold text-white shadow-sm transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {saving ? "Saving..." : "Save Changes"}
+                {saving
+                  ? "Submitting..."
+                  : boxer && boxer.profileEditCount > 0
+                    ? "Submit for Approval"
+                    : "Save Changes"}
               </button>
             </div>
           </div>

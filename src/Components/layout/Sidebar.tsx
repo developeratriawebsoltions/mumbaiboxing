@@ -20,6 +20,7 @@ import {
   LogOut,
   ChevronDown,
   ClipboardCheck,
+  ClipboardPenLine,
 } from "lucide-react";
 
 type MenuItem = {
@@ -61,6 +62,11 @@ const MENUS: Record<string, MenuSection[]> = {
           name: "All Boxers",
           href: "/dashboard/admin/boxers",
           icon: Users,
+        },
+        {
+          name: "Profile Changes",
+          href: "/dashboard/admin/profile-changes",
+          icon: ClipboardPenLine,
         },
         {
           name: "All Coaches",
@@ -120,6 +126,11 @@ const MENUS: Record<string, MenuSection[]> = {
           name: "All Boxers",
           href: "/dashboard/admin/boxers",
           icon: Users,
+        },
+        {
+          name: "Profile Changes",
+          href: "/dashboard/admin/profile-changes",
+          icon: ClipboardPenLine,
         },
         {
           name: "All Coaches",
