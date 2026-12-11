@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { verifyToken } from "@/lib/jwt";
+import { ensureActiveMemberCertificate } from "@/lib/membership-certificate";
 
 async function getAuthenticatedUser(req: NextRequest) {
   const token = req.cookies.get("mba_token")?.value;
@@ -134,6 +135,8 @@ export async function GET(req: NextRequest) {
         { status: 404 }
       );
     }
+
+    await ensureActiveMemberCertificate(payload.id);
 
     /*
      * ---------------------------------------------------------

@@ -310,7 +310,7 @@ export async function POST(req: NextRequest) {
               },
             });
           }
-        });
+        }, { maxWait: 10_000, timeout: 15_000 });
       } else if (payment.status === "Paid" && payment.receiptEmailSentAt === null) {
         invoiceNumber ??= `MBA-TOUR-${paidAt.getFullYear()}-${String(payment.id).padStart(6, "0")}`;
       } else if (payment.status === "Paid") {
@@ -544,7 +544,7 @@ export async function POST(req: NextRequest) {
       });
 
       return { certificate };
-    });
+    }, { maxWait: 10_000, timeout: 15_000 });
 
     const certificateEmail = await sendMembershipCertificateEmailOnce(
       result.certificate.id,

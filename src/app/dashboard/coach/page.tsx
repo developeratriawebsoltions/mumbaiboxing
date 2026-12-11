@@ -17,6 +17,7 @@ import {
 
 import DashboardLayout from "@/Components/layout/DashboardLayout";
 import PageSpinner from "@/Components/ui/PageSpinner";
+import MemberProfileEditor from "@/Components/profile/MemberProfileEditor";
 
 type Doc = {
   id: number;
@@ -1193,6 +1194,22 @@ export default function CoachDashboard() {
               <CoachDetail label="Academy" value={coach.academy?.name || "Not assigned"} />
               <CoachDetail label="Membership ID" value={coach.user.membershipId || "Pending"} />
               <CoachDetail label="Registration" value={registrationStatus} />
+            </div>
+            <div className="mt-5 border-t border-slate-100 pt-4">
+              <MemberProfileEditor
+                roleLabel="Coach"
+                fields={[
+                  { key: "name", label: "Full name", value: coach.name },
+                  { key: "phone", label: "Phone number", value: coach.phone || "" },
+                ]}
+                onImmediateSave={(changes) =>
+                  setCoach((current) =>
+                    current
+                      ? { ...current, name: changes.name, phone: changes.phone || null }
+                      : current,
+                  )
+                }
+              />
             </div>
           </section>
 

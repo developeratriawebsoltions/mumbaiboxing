@@ -311,6 +311,17 @@ const MENUS: Record<string, MenuSection[]> = {
     },
 
     {
+      group: "My Account",
+      items: [
+        {
+          name: "Certificates",
+          href: "/dashboard/certificates",
+          icon: Award,
+        },
+      ],
+    },
+
+    {
       group: "Payments",
       items: [
         {

@@ -62,6 +62,14 @@ async function getCertificateAccess(req: NextRequest, id: string) {
     certificate.boxer?.name ||
     certificate.coach?.name ||
     certificate.refereeJudge?.name ||
+    (payload.role === "academy"
+      ? (
+          await prisma.academy.findUnique({
+            where: { userId: payload.id },
+            select: { name: true },
+          })
+        )?.name
+      : null) ||
     "Member";
 
   return {

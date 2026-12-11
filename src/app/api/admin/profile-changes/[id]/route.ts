@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { verifyToken } from "@/lib/jwt";
 
@@ -39,6 +40,168 @@ export async function PATCH(
     }
 
     const reviewedAt = new Date();
+    if (body?.requestType === "member") {
+      const updated = await prisma.$transaction(async (tx) => {
+        const request = await tx.member_profile_change_request.findUnique({
+          where: { id: requestId },
+          include: {
+            user: {
+              select: {
+                id: true,
+                role: true,
+                coach: { select: { id: true } },
+                refereeJudge: { select: { id: true } },
+              },
+            },
+          },
+        });
+
+        if (
+          !request ||
+          request.status !== "PENDING" ||
+          request.pendingUserId !== request.userId ||
+          request.user.role !== request.role
+        ) {
+          throw new Error("PROFILE_CHANGE_ALREADY_REVIEWED");
+        }
+
+        const claim = await tx.member_profile_change_request.updateMany({
+          where: {
+            id: request.id,
+            status: "PENDING",
+            pendingUserId: request.userId,
+          },
+          data: {
+            status: action === "APPROVE" ? "APPROVED" : "REJECTED",
+            pendingUserId: null,
+            reviewedAt,
+            reviewedBy: Number(payload.id),
+            rejectionReason: action === "REJECT" ? rejectionReason : null,
+          },
+        });
+        if (claim.count !== 1) {
+          throw new Error("PROFILE_CHANGE_ALREADY_REVIEWED");
+        }
+
+        if (action === "APPROVE") {
+          if (
+            !request.requestedData ||
+            typeof request.requestedData !== "object" ||
+            Array.isArray(request.requestedData)
+          ) {
+            throw new Error("PROFILE_CHANGE_DATA_INVALID");
+          }
+          const changes = request.requestedData as Prisma.JsonObject;
+          const name =
+            typeof changes.name === "string" ? changes.name.trim() : "";
+          if (!name) throw new Error("PROFILE_CHANGE_DATA_INVALID");
+
+          if (request.role === "coach") {
+            await tx.coach.update({
+              where: { userId: request.userId },
+              data: {
+                name,
+                phone: typeof changes.phone === "string" ? changes.phone : null,
+              },
+            });
+          } else if (request.role === "academy") {
+            await tx.academy.update({
+              where: { userId: request.userId },
+              data: {
+                name,
+                address: typeof changes.address === "string" ? changes.address : null,
+                phone: typeof changes.phone === "string" ? changes.phone : null,
+              },
+            });
+          } else if (request.role === "referee_judge") {
+            const dob =
+              typeof changes.dob === "string"
+                ? new Date(`${changes.dob}T00:00:00.000Z`)
+                : null;
+            if (dob && Number.isNaN(dob.getTime())) {
+              throw new Error("PROFILE_CHANGE_DATA_INVALID");
+            }
+
+            await tx.referee_judge.update({
+              where: { userId: request.userId },
+              data: {
+                name,
+                phone: typeof changes.phone === "string" ? changes.phone : null,
+                dob,
+                gender: typeof changes.gender === "string" ? changes.gender : null,
+                designation: typeof changes.designation === "string" ? changes.designation : null,
+                officiatingLevel:
+                  typeof changes.officiatingLevel === "string"
+                    ? changes.officiatingLevel
+                    : null,
+                qualification:
+                  typeof changes.qualification === "string"
+                    ? changes.qualification
+                    : null,
+                officiatingExperience:
+                  typeof changes.officiatingExperience === "string"
+                    ? changes.officiatingExperience
+                    : null,
+                federationAffiliation:
+                  typeof changes.federationAffiliation === "string"
+                    ? changes.federationAffiliation
+                    : null,
+                tournamentsOfficiated:
+                  typeof changes.tournamentsOfficiated === "string"
+                    ? changes.tournamentsOfficiated
+                    : null,
+                achievements:
+                  typeof changes.achievements === "string"
+                    ? changes.achievements
+                    : null,
+                address: typeof changes.address === "string" ? changes.address : null,
+              },
+            });
+          } else {
+            throw new Error("PROFILE_CHANGE_DATA_INVALID");
+          }
+
+          await tx.certificate.updateMany({
+            where:
+              request.role === "coach"
+                ? {
+                    OR: [
+                      { userId: request.userId },
+                      { coachId: request.user.coach?.id },
+                    ],
+                  }
+                : request.role === "referee_judge"
+                  ? {
+                      OR: [
+                        { userId: request.userId },
+                        { refereeJudgeId: request.user.refereeJudge?.id },
+                      ],
+                    }
+                  : { userId: request.userId },
+            data: { memberName: name },
+          });
+        }
+
+        await tx.notification.create({
+          data: {
+            userId: request.userId,
+            title:
+              action === "APPROVE"
+                ? "Profile Change Approved"
+                : "Profile Change Rejected",
+            message:
+              action === "APPROVE"
+                ? "Your profile change request has been approved."
+                : `Your profile change request was rejected: ${rejectionReason}`,
+          },
+        });
+
+        return { id: request.id, status: action === "APPROVE" ? "APPROVED" : "REJECTED" };
+      }, { maxWait: 10_000, timeout: 15_000 });
+
+      return NextResponse.json({ success: true, request: updated });
+    }
+
     const updated = await prisma.$transaction(async (tx) => {
       const request = await tx.boxer_profile_change_request.findUnique({
         where: { id: requestId },
@@ -114,6 +277,12 @@ export async function PATCH(
       return NextResponse.json(
         { error: "This profile change request has already been reviewed." },
         { status: 409 }
+      );
+    }
+    if (error instanceof Error && error.message === "PROFILE_CHANGE_DATA_INVALID") {
+      return NextResponse.json(
+        { error: "The submitted profile change is invalid." },
+        { status: 400 }
       );
     }
 
