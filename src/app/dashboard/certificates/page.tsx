@@ -324,6 +324,10 @@ export default function CertificateDashboard() {
                 href={
                   role === "coach"
                     ? "/dashboard/coach"
+                    : role === "academy"
+                      ? "/dashboard/academy"
+                      : role === "referee_judge"
+                        ? "/dashboard/referee-judge"
                     : "/dashboard"
                 }
                 className="mb-5 inline-flex items-center gap-2 text-xs font-semibold text-slate-300 transition hover:text-white"
@@ -347,6 +351,10 @@ export default function CertificateDashboard() {
               <p className="mt-3 max-w-xl text-sm leading-6 text-slate-300">
                 {role === "coach"
                   ? "Your official coaching certificates, qualifications and credentials."
+                  : role === "academy"
+                    ? "Your official academy membership certificate and credentials."
+                    : role === "referee_judge"
+                      ? "Your official Referee / Judge membership certificate and credentials."
                   : "Your achievements, membership certificates and verified credentials."}
               </p>
 

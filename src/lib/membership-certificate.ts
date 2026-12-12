@@ -249,6 +249,12 @@ export function createCertificatePdf(certificate: CertificateRecord) {
           year: "numeric",
         }).format(value)
       : "—";
+  const membershipRoleLabel = (role: string | null) => {
+    if (!role) return "member";
+    if (role === "academy") return "academy";
+    if (role === "referee_judge") return "referee / judge";
+    return role.replace("_", " ");
+  };
 
   pdf.setFillColor(250, 250, 248);
   pdf.rect(0, 0, width, height, "F");
@@ -386,7 +392,7 @@ export function createCertificatePdf(certificate: CertificateRecord) {
   pdf.setFontSize(13);
   pdf.text(
     isMembershipCertificate
-      ? `is registered as a ${certificate.membershipRole?.replace("_", " ") || "member"} of the North Bombay District Amateur Boxing Association (NBDABA).`
+      ? `is registered as ${certificate.membershipRole === "academy" ? "an" : "a"} ${membershipRoleLabel(certificate.membershipRole)} of the North Bombay District Amateur Boxing Association (NBDABA).`
       : `has been awarded this certificate for ${certificate.event || certificate.type}.`,
     center,
     343,

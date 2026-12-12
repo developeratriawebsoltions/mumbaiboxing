@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 
 import DashboardLayout from "@/Components/layout/DashboardLayout";
+import MemberProfileEditor from "@/Components/profile/MemberProfileEditor";
 
 /* =====================================================
    TYPES
@@ -389,6 +390,28 @@ export default function AcademyDashboard() {
                   icon={<MapPin size={16} />}
                   label="Location"
                   value={academy.address || "Not provided"}
+                />
+              </div>
+              <div className="relative mt-6 border-t border-white/10 pt-5">
+                <MemberProfileEditor
+                  roleLabel="Academy"
+                  fields={[
+                    { key: "name", label: "Academy name", value: academy.name },
+                    { key: "phone", label: "Phone number", value: academy.phone || "" },
+                    { key: "address", label: "Address", value: academy.address || "", type: "textarea" },
+                  ]}
+                  onImmediateSave={(changes) =>
+                    setAcademy((current) =>
+                      current
+                        ? {
+                            ...current,
+                            name: changes.name,
+                            phone: changes.phone || null,
+                            address: changes.address || null,
+                          }
+                        : current,
+                    )
+                  }
                 />
               </div>
             </div>

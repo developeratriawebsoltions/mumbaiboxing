@@ -15,6 +15,7 @@ model academy {
   phone            String?
   membershipExpiry DateTime?
   createdAt        DateTime  @default(now())
+  profileEditCount Int       @default(0)
 
   user    user      @relation(fields: [userId], references: [id], map: "Academy_userId_fkey")
   boxer   boxer[]
@@ -113,6 +114,7 @@ model coach {
   phone            String?
   academyId        Int?
   membershipExpiry DateTime?
+  profileEditCount Int       @default(0)
   createdAt        DateTime  @default(now())
 
   certificate certificate[]
@@ -146,6 +148,7 @@ model referee_judge {
   membershipExpiry DateTime?
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
+  profileEditCount Int      @default(0)
 
   user                   user                       @relation(fields: [userId], references: [id], map: "RefereeJudge_userId_fkey")
   payment                payment[]
@@ -300,6 +303,7 @@ model user {
   certificates  certificate[]
   document      document[]
   notifications notification[]
+  profileChangeRequests member_profile_change_request[]
 }
 
 enum user_role {
@@ -328,6 +332,24 @@ model notification {
   @@index([userId])
   @@index([userId, read])
   @@index([createdAt])
+}
+
+model member_profile_change_request {
+  id              Int      @id @default(autoincrement())
+  userId          Int
+  pendingUserId   Int?     @unique(map: "MemberProfileChangeRequest_pendingUserId_key")
+  role            String
+  requestedData   Json
+  status          String   @default("PENDING")
+  rejectionReason String?  @db.Text
+  requestedAt     DateTime @default(now())
+  reviewedAt      DateTime?
+  reviewedBy      Int?
+
+  user user @relation(fields: [userId], references: [id], onDelete: Cascade, map: "MemberProfileChangeRequest_userId_fkey")
+
+  @@index([userId], map: "MemberProfileChangeRequest_userId_idx")
+  @@index([status, requestedAt], map: "MemberProfileChangeRequest_status_requestedAt_idx")
 }
 
 model boxer_tournament_history {

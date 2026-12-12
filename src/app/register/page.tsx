@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { jsPDF } from 'jspdf';
@@ -50,6 +50,9 @@ function Field({
   name,
   value,
   onChange,
+  onBlur,
+  error,
+  hint,
 }: {
   label: string;
   placeholder?: string;
@@ -58,6 +61,9 @@ function Field({
   name?: string;
   value?: string;
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onBlur?: (e: React.FocusEvent<HTMLInputElement>) => void;
+  error?: string;
+  hint?: string;
 }) {
   return (
     <div>
@@ -76,13 +82,26 @@ function Field({
         required={required}
         value={value}
         onChange={onChange}
+        onBlur={(e) => {
+          e.target.style.borderColor = 'rgba(220,38,38,0.18)';
+          onBlur?.(e);
+        }}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${name}-error` : undefined}
         className="w-full rounded-xl px-4 py-3 text-sm outline-none transition-all"
         style={inputStyle}
         onFocus={(e) => (e.target.style.borderColor = '#DC2626')}
-        onBlur={(e) =>
-          (e.target.style.borderColor = 'rgba(220,38,38,0.18)')
-        }
       />
+      {error && (
+        <p id={`${name}-error`} className="mt-1.5 text-xs text-red-600" role="alert">
+          {error}
+        </p>
+      )}
+      {!error && hint && (
+        <p className="mt-1.5 text-xs text-slate-500" role="status">
+          {hint}
+        </p>
+      )}
     </div>
   );
 }
@@ -388,12 +407,18 @@ function BasicDetails({
   showPass,
   onChange,
   onTogglePassword,
+  checkEmailAvailability,
+  emailError,
+  checkingEmail,
 }: {
   role: Role;
   formData: Record<string, string>;
   showPass: boolean;
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onTogglePassword: () => void;
+  checkEmailAvailability: (email: string) => Promise<boolean>;
+  emailError: string;
+  checkingEmail: boolean;
 }) {
   return (
     <div className="space-y-4">
@@ -430,6 +455,11 @@ function BasicDetails({
           name="email"
           value={formData.email || ''}
           onChange={onChange}
+          onBlur={(event) => {
+            void checkEmailAvailability(event.currentTarget.value);
+          }}
+          error={emailError}
+          hint={checkingEmail ? "Checking email availability..." : undefined}
         />
 
         <Field
@@ -1498,6 +1528,8 @@ function RegisterForm() {
   const [loading, setLoading] = useState(false);
   const [step, setStep] = useState<Step>(1);
   const [email, setEmail] = useState('');
+  const [emailError, setEmailError] = useState('');
+  const [checkingEmail, setCheckingEmail] = useState(false);
   const [otp, setOtp] = useState('');
   const [otpVerified, setOtpVerified] = useState(false);
   const [formData, setFormData] =
@@ -1541,6 +1573,7 @@ function RegisterForm() {
   const [paymentDone, setPaymentDone] = useState(false);
   const [offlinePaymentRequested, setOfflinePaymentRequested] =
     useState(false);
+  const emailCheckRequestId = useRef(0);
 
   const router = useRouter();
 
@@ -1611,8 +1644,62 @@ function handleFieldChange(
 
   if (name === "email") {
     setEmail(value);
+    setEmailError("");
+    emailCheckRequestId.current += 1;
+    setCheckingEmail(false);
   }
 }
+
+  async function checkEmailAvailability(value: string) {
+    const normalizedEmail = value.trim().toLowerCase();
+    const requestId = ++emailCheckRequestId.current;
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      setEmailError("Enter a valid email address.");
+      setCheckingEmail(false);
+      return false;
+    }
+
+    setCheckingEmail(true);
+    setEmailError("");
+
+    try {
+      const response = await fetch(
+        `/api/register?email=${encodeURIComponent(normalizedEmail)}`,
+        { cache: "no-store" },
+      );
+      const result: { available?: boolean; error?: string } =
+        await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Could not validate this email. Please try again.");
+      }
+
+      const available = result.available === true;
+      if (requestId === emailCheckRequestId.current) {
+        setEmailError(
+          available
+            ? ""
+            : result.error ||
+                "Email already used. Please sign in or use a different email address.",
+        );
+      }
+      return available;
+    } catch (validationError) {
+      if (requestId === emailCheckRequestId.current) {
+        setEmailError(
+          validationError instanceof Error
+            ? validationError.message
+            : "Could not validate this email. Please try again.",
+        );
+      }
+      return false;
+    } finally {
+      if (requestId === emailCheckRequestId.current) {
+        setCheckingEmail(false);
+      }
+    }
+  }
 
   function handleFileSelect(
     fieldName: string,
@@ -1645,6 +1732,9 @@ function handleFieldChange(
     setFormData({});
     setFiles({});
     setEmail('');
+    setEmailError('');
+    emailCheckRequestId.current += 1;
+    setCheckingEmail(false);
     setOtp('');
     setOtpVerified(false);
     setError('');
@@ -1667,7 +1757,7 @@ function handleFieldChange(
     return true;
   }
 
-  function handleSendOtp(
+  async function handleSendOtp(
     e: React.FormEvent<HTMLFormElement>
   ) {
     e.preventDefault();
@@ -1680,6 +1770,8 @@ function handleFieldChange(
       setError('Please provide an email address.');
       return;
     }
+
+    if (!(await checkEmailAvailability(emailValue))) return;
 
     setEmail(emailValue);
     setFormData({ ...formData, role });
@@ -2075,6 +2167,9 @@ const fee =
                 onTogglePassword={() =>
                   setShowPass((prev) => !prev)
                 }
+                checkEmailAvailability={checkEmailAvailability}
+                emailError={emailError}
+                checkingEmail={checkingEmail}
               />
 
               {error && (

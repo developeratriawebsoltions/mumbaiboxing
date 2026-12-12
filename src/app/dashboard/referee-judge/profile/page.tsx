@@ -8,6 +8,7 @@ import {
   AlertCircle, IdCard, ArrowUpRight, Fingerprint,
 } from "lucide-react";
 import DashboardLayout from "@/Components/layout/DashboardLayout";
+import MemberProfileEditor from "@/Components/profile/MemberProfileEditor";
 
 type RefereeJudge = {
   id: number; userId: number; name: string; phone: string | null;
@@ -175,6 +176,51 @@ export default function RefereeJudgeProfilePage() {
                   <Detail icon={<Mail size={18} />} label="Email Address" value={user.email} />
                   <Detail icon={<Fingerprint size={18} />} label="ID Number" value={maskedId} />
                   <div className="sm:col-span-2"><Detail icon={<MapPin size={18} />} label="Address" value={profile.address || "—"} /></div>
+                </div>
+                <div className="mt-5 border-t border-slate-100 pt-4">
+                  <MemberProfileEditor
+                    roleLabel="Referee / Judge"
+                    fields={[
+                      { key: "name", label: "Full name", value: profile.name },
+                      { key: "phone", label: "Phone number", value: profile.phone || "" },
+                      { key: "dob", label: "Date of birth", value: profile.dob?.slice(0, 10) || "", type: "date" },
+                      { key: "gender", label: "Gender", value: profile.gender || "" },
+                      { key: "designation", label: "Designation", value: profile.designation || "" },
+                      { key: "officiatingLevel", label: "Officiating level", value: profile.officiatingLevel || "" },
+                      { key: "qualification", label: "Qualification", value: profile.qualification || "" },
+                      { key: "officiatingExperience", label: "Officiating experience", value: profile.officiatingExperience || "" },
+                      { key: "federationAffiliation", label: "Federation affiliation", value: profile.federationAffiliation || "" },
+                      { key: "tournamentsOfficiated", label: "Tournaments officiated", value: profile.tournamentsOfficiated || "", type: "textarea" },
+                      { key: "achievements", label: "Achievements", value: profile.achievements || "", type: "textarea" },
+                      { key: "address", label: "Address", value: profile.address || "", type: "textarea" },
+                    ]}
+                    onImmediateSave={(changes) =>
+                      setData((current) =>
+                        current
+                          ? {
+                              ...current,
+                              profile: {
+                                ...current.profile,
+                                name: changes.name,
+                                phone: changes.phone || null,
+                                dob: changes.dob
+                                  ? `${changes.dob}T00:00:00.000Z`
+                                  : null,
+                                gender: changes.gender || null,
+                                designation: changes.designation || null,
+                                officiatingLevel: changes.officiatingLevel || null,
+                                qualification: changes.qualification || null,
+                                officiatingExperience: changes.officiatingExperience || null,
+                                federationAffiliation: changes.federationAffiliation || null,
+                                tournamentsOfficiated: changes.tournamentsOfficiated || null,
+                                achievements: changes.achievements || null,
+                                address: changes.address || null,
+                              },
+                            }
+                          : current,
+                      )
+                    }
+                  />
                 </div>
               </Section>
               <Section icon={<IdCard size={21} />} title="Membership Details" description="Current membership validity and activation">

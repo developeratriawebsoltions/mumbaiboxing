@@ -4,6 +4,37 @@ import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import { signToken } from "@/lib/jwt";
 
+export async function GET(req: NextRequest) {
+  const email = new URL(req.url).searchParams.get("email")?.trim().toLowerCase() ?? "";
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return NextResponse.json(
+      { error: "Enter a valid email address." },
+      { status: 400 },
+    );
+  }
+
+  try {
+    const existing = await prisma.user.findUnique({
+      where: { email },
+      select: { id: true },
+    });
+
+    return NextResponse.json({
+      available: !existing,
+      ...(existing && {
+        error: "Email already used. Please sign in or use a different email address.",
+      }),
+    });
+  } catch (error) {
+    console.error("Email availability check failed:", error);
+    return NextResponse.json(
+      { error: "Could not validate this email. Please try again." },
+      { status: 500 },
+    );
+  }
+}
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
@@ -90,12 +121,13 @@ export async function POST(req: NextRequest) {
       where: {
         email: normalizedEmail,
       },
+      select: { id: true },
     });
 
     if (existing) {
       return NextResponse.json(
         {
-          error: "Email already registered",
+          error: "Email already used. Please sign in or use a different email address.",
         },
         { status: 409 },
       );
@@ -306,6 +338,19 @@ export async function POST(req: NextRequest) {
     return response;
   } catch (err) {
     console.error("Registration error:", err);
+
+    if (
+      err instanceof Prisma.PrismaClientKnownRequestError &&
+      err.code === "P2002"
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "Email already used. Please sign in or use a different email address.",
+        },
+        { status: 409 },
+      );
+    }
 
     if (
       err instanceof Prisma.PrismaClientInitializationError &&

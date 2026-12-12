@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createTransport } from "nodemailer";
 import { randomInt } from "crypto";
 import { setOtp } from "@/lib/otpStore";
+import { prisma } from "@/lib/prisma";
 
 export async function POST(req: NextRequest) {
   try {
@@ -18,6 +19,23 @@ export async function POST(req: NextRequest) {
 
     const normalizedEmail = email.toLowerCase();
     const isPasswordReset = body?.purpose === "password-reset";
+
+    if (!isPasswordReset) {
+      const existingUser = await prisma.user.findUnique({
+        where: { email: normalizedEmail },
+        select: { id: true },
+      });
+
+      if (existingUser) {
+        return NextResponse.json(
+          {
+            error:
+              "Email already used. Please sign in or use a different email address.",
+          },
+          { status: 409 }
+        );
+      }
+    }
 
     const otp = `${randomInt(100000, 1000000)}`;
 
