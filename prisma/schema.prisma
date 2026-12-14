@@ -373,11 +373,14 @@ model boxer_tournament_history {
   documentPath String?
   documentName String?
 
-  status          String  @default("PENDING_REVIEW")
+  status          String  @default("PENDING_ACADEMY_REVIEW")
   rejectionReason String?
 
   reviewedBy Int?
   reviewedAt DateTime?
+  academyReviewedBy   Int?
+  academyReviewedAt   DateTime?
+  academyReviewerRole String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

@@ -915,10 +915,8 @@ export default function BoxerDashboard() {
       setHistoryError("");
       setHistorySuccess("");
 
-      let documentPath: string | null =
-        historyEditingId !== null ? historyForm.documentPath || null : null;
-      let documentName: string | null =
-        historyEditingId !== null ? historyForm.documentName || null : null;
+      let documentPath: string | null = historyForm.documentPath || null;
+      let documentName: string | null = historyForm.documentName || null;
 
       /* =====================================================
          SUPPORTING DOCUMENT UPLOAD
@@ -2507,7 +2505,7 @@ export default function BoxerDashboard() {
                   <div className="space-y-4">
                     {tournamentHistory.map((history) => {
                       const status = (
-                        history.status || "PENDING_REVIEW"
+                        history.status || "PENDING_ACADEMY_REVIEW"
                       ).toUpperCase();
 
                       const statusConfig =
@@ -2525,8 +2523,15 @@ export default function BoxerDashboard() {
                                 className:
                                   "bg-red-50 text-red-700 border-red-100",
                               }
+                            : status === "PENDING_REVIEW"
+                              ? {
+                                  label: "Awaiting Association",
+                                  icon: Clock3,
+                                  className:
+                                    "bg-blue-50 text-blue-700 border-blue-100",
+                                }
                             : {
-                                label: "Pending Review",
+                                label: "Awaiting Academy / Coach",
                                 icon: Clock3,
                                 className:
                                   "bg-amber-50 text-amber-700 border-amber-100",
@@ -2627,11 +2632,18 @@ export default function BoxerDashboard() {
                             </span>
                           </div>
 
-                          {status === "PENDING_REVIEW" && (
+                          {status === "PENDING_ACADEMY_REVIEW" && (
                             <p className="mt-3 text-xs text-amber-700">
                               Submitted for review on{" "}
                               {formatDate(history.updatedAt || history.createdAt)}.
-                              This record is not verified yet.
+                              Waiting for your academy or coach to verify this result.
+                            </p>
+                          )}
+
+                          {status === "PENDING_REVIEW" && (
+                            <p className="mt-3 text-xs text-blue-700">
+                              Your academy or coach verified this result. It is
+                              awaiting final association approval.
                             </p>
                           )}
 
@@ -2884,16 +2896,17 @@ export default function BoxerDashboard() {
                       "
                     >
                       After submission, your record will remain{" "}
-                      <strong>Pending Review</strong> until it has been verified
-                      by the association. Medal and placing claims need official
-                      proof; participation-only records do not earn ranking points.
+                      <strong>Awaiting Academy / Coach Verification</strong>{" "}
+                      before it is sent to the association for final approval.
+                      Medal and placing claims need official proof;
+                      participation-only records do not earn ranking points.
                     </div>
 
                     <ol
                       aria-label="Tournament history submission steps"
                       className="mt-5 grid grid-cols-4 gap-2"
                     >
-                      {["Event", "Result", "Proof", "Review"].map(
+                      {["Event", "Result", "Proof", "Verify"].map(
                         (stepName, index) => (
                           <li
                             key={stepName}
@@ -2924,7 +2937,6 @@ export default function BoxerDashboard() {
 
                     <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
                       <fieldset
-                        disabled={historyStep !== 0}
                         className="contents"
                       >
                       <div className="sm:col-span-2">
@@ -3067,7 +3079,6 @@ export default function BoxerDashboard() {
                       </fieldset>
 
                       <fieldset
-                        disabled={historyStep !== 1}
                         className="contents"
                       >
                       <div>
@@ -3242,7 +3253,6 @@ export default function BoxerDashboard() {
                       </fieldset>
 
                       <fieldset
-                        disabled={historyStep !== 2}
                         className="contents"
                       >
                       {/* Supporting document */}
@@ -3408,7 +3418,10 @@ export default function BoxerDashboard() {
                             </dl>
                           </div>
                           <p className="text-xs leading-5 text-slate-500">
-                            Submitting sends this record to the association for verification. Only approved results become verified achievements.
+                            Submitting sends this record to your academy or
+                            coach for verification, then to the association for
+                            final approval. Only approved results earn ranking
+                            points.
                           </p>
                         </div>
                       )}

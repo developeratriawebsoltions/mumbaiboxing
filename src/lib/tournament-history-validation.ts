@@ -196,14 +196,3 @@ export function requiresTournamentHistoryProof(
 ) {
   return submission.medal !== "NONE" || submission.position !== null;
 }
-
-export function isPrivateTournamentHistoryDocumentPath(
-  value: unknown,
-  userId: number
-): value is string {
-  if (typeof value !== "string") return false;
-  return new RegExp(
-    `^${userId}/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.(pdf|jpg|png)$`,
-    "i"
-  ).test(value);
-}

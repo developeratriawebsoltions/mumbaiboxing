@@ -1,15 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { verifyToken } from "@/lib/jwt";
+import { getPrivateTournamentHistoryDocumentFileId } from "@/lib/tournament-history-documents";
 
 const ATRIA_BASE_URL = process.env.ATRIA_BASE_URL!;
 const ATRIA_API_KEY = process.env.ATRIA_API_KEY!;
-
-async function getAtriaFileId(fileUrl: string): Promise<string | null> {
-  // Atria URL format: https://domain/api/serve/uuid.ext
-  const match = fileUrl.match(/\/api\/serve\/([^.]+)/);
-  return match ? match[1] : null;
-}
 
 async function getSignedUrl(fileId: string): Promise<string> {
   const res = await fetch(`${ATRIA_BASE_URL}/api/v1/files/${fileId}/signed-url`, {
@@ -48,7 +43,8 @@ export async function GET(
       select: {
         documentPath: true,
         documentName: true,
-        boxer: { select: { userId: true } },
+        status: true,
+        boxer: { select: { userId: true, academyId: true } },
       },
     });
 
@@ -56,23 +52,40 @@ export async function GET(
       return NextResponse.json({ error: "Supporting document not found." }, { status: 404 });
     }
 
-    const isOwner = payload.role === "boxer" && payload.id === history.boxer.userId;
-    const isReviewer = payload.role === "superadmin";
-    if (!isOwner && !isReviewer) {
+    const fileId = await getPrivateTournamentHistoryDocumentFileId(
+      history.documentPath,
+      history.boxer.userId
+    );
+    if (!fileId) {
+      return NextResponse.json({ error: "Supporting document not found." }, { status: 404 });
+    }
+
+    const isOwner =
+      payload.role === "boxer" && payload.id === history.boxer.userId;
+    const isSuperAdmin = payload.role === "superadmin";
+    let isAssignedReviewer = false;
+    if (history.boxer.academyId && payload.role === "academy") {
+      const academy = await prisma.academy.findUnique({
+        where: { userId: payload.id },
+        select: { id: true },
+      });
+      isAssignedReviewer = academy?.id === history.boxer.academyId;
+    } else if (history.boxer.academyId && payload.role === "coach") {
+      const coach = await prisma.coach.findUnique({
+        where: { userId: payload.id },
+        select: { academyId: true },
+      });
+      isAssignedReviewer = coach?.academyId === history.boxer.academyId;
+    }
+
+    const canReviewDocument =
+      isAssignedReviewer && history.status === "PENDING_ACADEMY_REVIEW";
+    if (!isOwner && !isSuperAdmin && !canReviewDocument) {
       return NextResponse.json({ error: "Forbidden." }, { status: 403 });
     }
 
-    // Atria URL — generate signed URL and redirect
-    if (history.documentPath.startsWith("http")) {
-      const fileId = await getAtriaFileId(history.documentPath);
-      if (!fileId) {
-        return NextResponse.json({ error: "Supporting document is unavailable." }, { status: 404 });
-      }
-      const signedUrl = await getSignedUrl(fileId);
-      return NextResponse.redirect(signedUrl);
-    }
-
-    return NextResponse.json({ error: "Supporting document is unavailable." }, { status: 404 });
+    const signedUrl = await getSignedUrl(fileId);
+    return NextResponse.redirect(signedUrl);
   } catch (error) {
     console.error("Tournament history document access failed:", error);
     return NextResponse.json(

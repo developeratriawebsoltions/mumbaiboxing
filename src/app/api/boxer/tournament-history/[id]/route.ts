@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { verifyToken } from "@/lib/jwt";
 import {
-  isPrivateTournamentHistoryDocumentPath,
   requiresTournamentHistoryProof,
   validateTournamentHistorySubmission,
 } from "@/lib/tournament-history-validation";
@@ -34,12 +33,21 @@ export async function PATCH(
 
     const boxer = await prisma.boxer.findUnique({
       where: { userId: payload.id },
-      select: { id: true, userId: true },
+      select: { id: true, userId: true, academyId: true },
     });
     if (!boxer) {
       return NextResponse.json(
         { error: "Boxer profile not found." },
         { status: 404 }
+      );
+    }
+    if (!boxer.academyId) {
+      return NextResponse.json(
+        {
+          error:
+            "Ask your academy to assign your boxer profile before resubmitting this result for verification.",
+        },
+        { status: 409 }
       );
     }
 
@@ -98,17 +106,6 @@ export async function PATCH(
 
     if (
       documentPath &&
-      !isPrivateTournamentHistoryDocumentPath(documentPath, boxer.userId) &&
-      documentPath !== existing.documentPath
-    ) {
-      return NextResponse.json(
-        { error: "The supporting document is invalid. Please upload it again." },
-        { status: 400 }
-      );
-    }
-
-    if (
-      documentPath &&
       (!documentName ||
         !(await privateTournamentHistoryDocumentExists(
           documentPath,
@@ -116,7 +113,7 @@ export async function PATCH(
         )))
     ) {
       return NextResponse.json(
-        { error: "The supporting document could not be found. Please upload it again." },
+        { error: "The supporting document is invalid or could not be found. Please upload it again." },
         { status: 400 }
       );
     }
@@ -140,16 +137,19 @@ export async function PATCH(
         ...validation.data,
         documentPath,
         documentName,
-        status: "PENDING_REVIEW",
+        status: "PENDING_ACADEMY_REVIEW",
         rejectionReason: null,
         reviewedBy: null,
         reviewedAt: null,
+        academyReviewedBy: null,
+        academyReviewedAt: null,
+        academyReviewerRole: null,
       },
     });
 
     return NextResponse.json({
       success: true,
-      message: "Updated tournament record submitted for review.",
+      message: "Updated tournament record submitted for academy or coach verification.",
       history,
     });
   } catch (error) {

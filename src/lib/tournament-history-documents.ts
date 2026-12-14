@@ -1,7 +1,27 @@
+import {
+  signTournamentHistoryDocumentReference,
+  verifyTournamentHistoryDocumentReference,
+} from "@/lib/jwt";
+
+export function createPrivateTournamentHistoryDocumentPath(
+  fileUrl: string,
+  userId: number
+) {
+  return signTournamentHistoryDocumentReference(fileUrl, userId);
+}
+
+export function getPrivateTournamentHistoryDocumentFileId(
+  documentPath: unknown,
+  userId: number
+) {
+  return verifyTournamentHistoryDocumentReference(documentPath, userId);
+}
+
 export async function privateTournamentHistoryDocumentExists(
   documentPath: unknown,
-  _userId: number
+  userId: number
 ): Promise<boolean> {
-  // Documents are now stored on Atria Media as URLs
-  return typeof documentPath === "string" && documentPath.startsWith("http");
+  return Boolean(
+    await getPrivateTournamentHistoryDocumentFileId(documentPath, userId)
+  );
 }

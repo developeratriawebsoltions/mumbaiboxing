@@ -28,6 +28,7 @@ const ROLE_ALLOWED: Record<string, string[]> = {
     "/dashboard/certificates",
     "/dashboard/tournament",
     "/dashboard/ranking",
+    "/dashboard/tournament-verification",
     "/dashboard/payment",
     "/dashboard/coach/boxers",
   ],
@@ -40,6 +41,7 @@ const ROLE_ALLOWED: Record<string, string[]> = {
     "/dashboard/tournament",
     "/dashboard/payment",
     "/dashboard/documents",
+    "/dashboard/tournament-verification",
   ],
 
   /*
