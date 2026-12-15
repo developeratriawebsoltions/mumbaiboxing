@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { createPageMetadata } from "@/lib/seo";
 
@@ -246,7 +247,7 @@ export default function NewsPage() {
                 News &amp; Highlights
               </h3>
               <p className="mt-1 text-xs leading-5 text-slate-400">
-                Stories and highlights from Mumbai's boxing community.
+                Stories and highlights from Mumbai&apos;s boxing community.
               </p>
             </div>
 
@@ -394,29 +395,44 @@ export default function NewsPage() {
                   </div>
                 </div>
 
-                {/* CSS graphic — no image required */}
-                <div className="relative hidden min-h-[225px] overflow-hidden rounded-[20px] border border-red-500/15 bg-gradient-to-br from-[#2b0b13] via-[#130b12] to-[#070b10] sm:flex sm:items-center sm:justify-center">
-
-                  <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-red-600/25 blur-[60px]" />
-
-                  <div className="absolute -bottom-12 left-8 h-[320px] w-14 rotate-[32deg] bg-red-600/20" />
-
-                  <div
-                    className="absolute right-3 top-4 h-24 w-24 opacity-50"
-                    style={{
-                      backgroundImage:
-                        "radial-gradient(#ff263b 1.5px, transparent 1.5px)",
-                      backgroundSize: "18px 18px",
-                    }}
-                  />
-
-                  <div className="relative flex h-32 w-32 rotate-[-12deg] items-center justify-center rounded-[28px] border border-red-500/35 bg-gradient-to-br from-red-900/50 to-[#150b12] shadow-[0_20px_45px_rgba(0,0,0,0.35)] transition-transform duration-500 group-hover:rotate-0">
-                    <GraphicIcon
-                      size={62}
-                      strokeWidth={1.5}
-                      className="text-[#ff263b]"
-                    />
-                  </div>
+                {/* Newspaper preview */}
+                <div className="relative hidden min-h-[225px] overflow-hidden rounded-[20px] border border-red-500/15 bg-[#130b12] sm:block">
+                  {item.imageUrl ? (
+                    item.externalUrl ? (
+                      <a
+                        href={item.externalUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Open ${item.title}`}
+                        className="absolute inset-0 z-10 cursor-pointer"
+                      >
+                        <Image
+                          src={item.imageUrl}
+                          alt={`${item.title} newspaper preview`}
+                          fill
+                          sizes="(max-width: 640px) 0px, (max-width: 1024px) 170px, 190px"
+                          className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                        />
+                      </a>
+                    ) : (
+                      <Image
+                        src={item.imageUrl}
+                        alt={`${item.title} newspaper preview`}
+                        fill
+                        sizes="(max-width: 640px) 0px, (max-width: 1024px) 170px, 190px"
+                        className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                      />
+                    )
+                  ) : (
+                    <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#2b0b13] via-[#130b12] to-[#070b10]">
+                      <GraphicIcon
+                        size={62}
+                        strokeWidth={1.5}
+                        className="text-[#ff263b]"
+                      />
+                    </div>
+                  )}
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
                 </div>
               </div>
 
@@ -440,13 +456,28 @@ export default function NewsPage() {
                   Official MBA Update
                 </span>
 
-                <span className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#ff3045]">
-                  Featured News
-                  <ArrowRight
-                    size={17}
-                    className="transition-transform group-hover:translate-x-1"
-                  />
-                </span>
+                {item.externalUrl ? (
+                  <a
+                    href={item.externalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#ff3045]"
+                  >
+                    Read Coverage
+                    <ArrowRight
+                      size={17}
+                      className="transition-transform group-hover:translate-x-1"
+                    />
+                  </a>
+                ) : (
+                  <span className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#ff3045]">
+                    Featured News
+                    <ArrowRight
+                      size={17}
+                      className="transition-transform group-hover:translate-x-1"
+                    />
+                  </span>
+                )}
               </div>
             </div>
           </article>
@@ -495,30 +526,35 @@ export default function NewsPage() {
               ? TrendingUp
               : Megaphone;
 
-        return (
-          <article
-            key={item.id}
-            className="group flex h-full flex-col overflow-hidden rounded-[22px] border border-white/10 bg-[#0b1017] transition-all duration-300 hover:-translate-y-1 hover:border-red-500/40"
-          >
+        const cardContent = (
+          <>
             {/* Graphic header */}
             <div className="relative flex h-[170px] items-center justify-center overflow-hidden border-b border-white/10 bg-[#100d13]">
-
-              <div className="absolute -right-10 -top-20 h-56 w-56 rounded-full bg-red-600/15 blur-[70px]" />
-
-              <div className="absolute left-1/2 top-[-60px] h-[300px] w-16 -translate-x-1/2 rotate-[30deg] bg-red-700/20" />
-
-              <div
-                className="absolute right-4 top-4 h-20 w-20 opacity-40"
-                style={{
-                  backgroundImage:
-                    "radial-gradient(#ff263b 1.5px,transparent 1.5px)",
-                  backgroundSize: "18px 18px",
-                }}
-              />
-
-              <div className="relative flex h-20 w-20 rotate-[-10deg] items-center justify-center rounded-2xl border border-red-500/30 bg-red-500/10 text-red-500 transition-transform duration-300 group-hover:rotate-0 group-hover:scale-110">
-                <CardIcon size={36} strokeWidth={1.6} />
-              </div>
+              {item.imageUrl ? (
+                <Image
+                  src={item.imageUrl}
+                  alt={`${item.title} newspaper preview`}
+                  fill
+                  sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+                />
+              ) : (
+                <>
+                  <div className="absolute -right-10 -top-20 h-56 w-56 rounded-full bg-red-600/15 blur-[70px]" />
+                  <div className="absolute left-1/2 top-[-60px] h-[300px] w-16 -translate-x-1/2 rotate-[30deg] bg-red-700/20" />
+                  <div
+                    className="absolute right-4 top-4 h-20 w-20 opacity-40"
+                    style={{
+                      backgroundImage:
+                        "radial-gradient(#ff263b 1.5px,transparent 1.5px)",
+                      backgroundSize: "18px 18px",
+                    }}
+                  />
+                  <div className="relative flex h-20 w-20 rotate-[-10deg] items-center justify-center rounded-2xl border border-red-500/30 bg-red-500/10 text-red-500 transition-transform duration-300 group-hover:rotate-0 group-hover:scale-110">
+                    <CardIcon size={36} strokeWidth={1.6} />
+                  </div>
+                </>
+              )}
 
               <span className="absolute bottom-4 left-5 rounded-full border border-red-500/30 bg-[#200b12] px-3 py-1.5 text-[9px] font-extrabold uppercase tracking-[0.1em] text-red-400">
                 {item.category}
@@ -556,6 +592,25 @@ export default function NewsPage() {
                 </span>
               </div>
             </div>
+          </>
+        );
+
+        return item.externalUrl ? (
+          <a
+            key={item.id}
+            href={item.externalUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group flex h-full flex-col overflow-hidden rounded-[22px] border border-white/10 bg-[#0b1017] transition-all duration-300 hover:-translate-y-1 hover:border-red-500/40"
+          >
+            {cardContent}
+          </a>
+        ) : (
+          <article
+            key={item.id}
+            className="group flex h-full flex-col overflow-hidden rounded-[22px] border border-white/10 bg-[#0b1017] transition-all duration-300 hover:-translate-y-1 hover:border-red-500/40"
+          >
+            {cardContent}
           </article>
         );
       })}
