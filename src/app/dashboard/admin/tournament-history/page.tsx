@@ -30,6 +30,8 @@ type TournamentHistory = {
   rejectionReason: string | null;
   reviewedBy: number | null;
   reviewedAt: string | null;
+  academyReviewedAt: string | null;
+  academyReviewerRole: string | null;
   createdAt: string;
   updatedAt: string;
   boxer: {
@@ -428,6 +430,14 @@ export default function TournamentHistoryReviewPage() {
                   <Detail label="Membership ID" value={selected.boxer.user.membershipId}/>
                   <Detail label="Email Address" value={selected.boxer.user.email}/>
                   <Detail label="Academy" value={selected.boxer.academy?.name}/>
+                  <Detail
+                    label="Academy / Coach Verification"
+                    value={
+                      selected.academyReviewerRole
+                        ? `${selected.academyReviewerRole} · ${date(selected.academyReviewedAt)}`
+                        : "Not recorded"
+                    }
+                  />
                 </div>
               </section>
 

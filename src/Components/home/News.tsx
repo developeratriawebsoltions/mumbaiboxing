@@ -71,9 +71,40 @@ export default function News() {
                 className="group flex h-full flex-col overflow-hidden rounded-[18px] border border-[#e8edf3] bg-white shadow-[0_12px_35px_rgba(15,23,42,0.06)] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_20px_45px_rgba(15,23,42,0.12)]"
               >
                 {/* CARD IMAGE */}
-                <div className="relative h-[210px] overflow-hidden bg-[#eef1f5] sm:h-[225px]">
+                {item.externalUrl ? (
+                  <a
+                    href={item.externalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Open ${item.title}`}
+                    className="relative block h-[210px] overflow-hidden bg-[#eef1f5] sm:h-[225px]"
+                  >
+                    <Image
+                      src={item.imageUrl ?? "/home/hero-bg-desktop.png"}
+                      alt={item.title}
+                      fill
+                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      className="object-cover object-[70%_center] transition-transform duration-500 group-hover:scale-105"
+                    />
+
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
+
+                    <span className="absolute bottom-4 left-5 z-10 rounded-full bg-[#f50919] px-3.5 py-2 text-[10px] font-extrabold uppercase tracking-wide text-white">
+                      {item.category}
+                    </span>
+
+                    <div className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-slate-600 shadow-sm">
+                      <Newspaper size={18} />
+                    </div>
+                  </a>
+                ) : (
+                  <Link
+                    href="/news"
+                    aria-label={`Read ${item.title}`}
+                    className="relative block h-[210px] overflow-hidden bg-[#eef1f5] sm:h-[225px]"
+                  >
                   <Image
-                    src="/home/hero-bg-desktop.png"
+                    src={item.imageUrl ?? "/home/hero-bg-desktop.png"}
                     alt={item.title}
                     fill
                     sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
@@ -89,7 +120,8 @@ export default function News() {
                   <div className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-slate-600 shadow-sm">
                     <Newspaper size={18} />
                   </div>
-                </div>
+                  </Link>
+                )}
 
                 {/* CARD CONTENT */}
                 <div className="flex flex-1 flex-col p-6">
@@ -119,16 +151,31 @@ export default function News() {
                     </span>
                   </div>
 
-                  <Link
-                    href="/news"
-                    className="group/link mt-5 inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide !text-[#f50919]"
-                  >
+                  {item.externalUrl ? (
+                    <a
+                      href={item.externalUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group/link mt-5 inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide !text-[#f50919]"
+                    >
+                      Read News
+                      <ArrowRight
+                        size={15}
+                        className="transition-transform group-hover/link:translate-x-1"
+                      />
+                    </a>
+                  ) : (
+                    <Link
+                      href="/news"
+                      className="group/link mt-5 inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide !text-[#f50919]"
+                    >
                     Read News
                     <ArrowRight
                       size={15}
                       className="transition-transform group-hover/link:translate-x-1"
                     />
-                  </Link>
+                    </Link>
+                  )}
                 </div>
               </article>
             ))}

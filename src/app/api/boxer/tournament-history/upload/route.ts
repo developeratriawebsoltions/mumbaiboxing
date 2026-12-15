@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "crypto";
 import { verifyToken } from "@/lib/jwt";
 import { atriaUpload } from "@/lib/upload";
+import { createPrivateTournamentHistoryDocumentPath } from "@/lib/tournament-history-documents";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
@@ -67,10 +68,14 @@ export async function POST(req: NextRequest) {
 
     const storedFileName = `tournament-history/${payload.id}/${randomUUID()}${extension}`;
     const url = await atriaUpload(buffer, storedFileName, file.type, false);
+    const filePath = await createPrivateTournamentHistoryDocumentPath(
+      url,
+      payload.id
+    );
 
     return NextResponse.json({
       success: true,
-      filePath: url,
+      filePath,
       fileName: file.name.trim().slice(0, 190),
     });
   } catch (error) {

@@ -7,9 +7,45 @@ export type NewsItem = {
   summary: string;
   content: string[];
   featured: boolean;
+  externalUrl?: string;
+  imageUrl?: string;
 };
 
 export const news: NewsItem[] = [
+  {
+    id: 5,
+    title: "Lokmat e-Paper Coverage",
+    date: "2026-12-14",
+    category: "Inside the Ring",
+    location: "Mumbai, Maharashtra",
+    summary:
+      "Read the latest boxing coverage published in Lokmat's Mumbai e-paper.",
+    content: [
+      "Read the featured boxing coverage from Lokmat's Mumbai e-paper.",
+    ],
+    featured: true,
+    externalUrl:
+      "https://epaper.lokmat.com/articlepage.php?articleid=LOK_HMUM_20261214_4_8",
+    imageUrl: "/news-lokmat.jpg",
+  },
+
+  {
+    id: 4,
+    title: "Aapla Mahanagar e-Paper Coverage",
+    date: "2026-12-15",
+    category: "Inside the Ring",
+    location: "Mumbai, Maharashtra",
+    summary:
+      "Read the latest boxing coverage published in Aapla Mahanagar's Mumbai edition.",
+    content: [
+      "Read the featured boxing coverage from Aapla Mahanagar's Mumbai edition.",
+    ],
+    featured: true,
+    externalUrl:
+      "https://epaper.mymahanagar.com/article-preview.php?editionName=Mumbai+Edition&editionId=AAPLAMAHAN_MUM&pageId=7&articleId=AAPLAMAHAN_MUM_20261215_7_5&paperName=Aapla+Mahanagar",
+    imageUrl: "/news-aapla-mahanagar.jpg",
+  },
+
   {
     id: 1,
     title: "North Bombay District Amateur Boxing Association (NBDABA) Announces New Competitive Season",

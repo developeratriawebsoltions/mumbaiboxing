@@ -269,6 +269,11 @@ const MENUS: Record<string, MenuSection[]> = {
           href: "/dashboard/certificates",
           icon: Award,
         },
+        {
+          name: "Verify Results",
+          href: "/dashboard/tournament-verification",
+          icon: ClipboardCheck,
+        },
       ],
     },
 
@@ -317,6 +322,11 @@ const MENUS: Record<string, MenuSection[]> = {
           name: "Certificates",
           href: "/dashboard/certificates",
           icon: Award,
+        },
+        {
+          name: "Verify Results",
+          href: "/dashboard/tournament-verification",
+          icon: ClipboardCheck,
         },
       ],
     },

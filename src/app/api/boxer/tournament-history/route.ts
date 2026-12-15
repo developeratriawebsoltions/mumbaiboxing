@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { verifyToken } from "@/lib/jwt";
 import {
-  isPrivateTournamentHistoryDocumentPath,
   requiresTournamentHistoryProof,
   validateTournamentHistorySubmission,
 } from "@/lib/tournament-history-validation";
@@ -29,6 +28,7 @@ async function getAuthenticatedBoxer(req: NextRequest) {
       id: true,
       userId: true,
       name: true,
+      academyId: true,
     },
   });
 
@@ -91,7 +91,7 @@ export async function GET(req: NextRequest) {
 |--------------------------------------------------------------------------
 | POST
 |--------------------------------------------------------------------------
-| Submit a previous tournament for association verification.
+| Submit a previous tournament for academy/coach verification.
 */
 export async function POST(req: NextRequest) {
   try {
@@ -101,6 +101,16 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         { error: "Unauthorized" },
         { status: 401 }
+      );
+    }
+
+    if (!boxer.academyId) {
+      return NextResponse.json(
+        {
+          error:
+            "Ask your academy to assign your boxer profile before submitting results for verification.",
+        },
+        { status: 409 }
       );
     }
 
@@ -124,19 +134,6 @@ export async function POST(req: NextRequest) {
 
     if (
       documentPath &&
-      !isPrivateTournamentHistoryDocumentPath(
-        documentPath,
-        boxer.userId
-      )
-    ) {
-      return NextResponse.json(
-        { error: "The supporting document is invalid. Please upload it again." },
-        { status: 400 }
-      );
-    }
-
-    if (
-      documentPath &&
       (!documentName ||
         !(await privateTournamentHistoryDocumentExists(
           documentPath,
@@ -144,7 +141,7 @@ export async function POST(req: NextRequest) {
         )))
     ) {
       return NextResponse.json(
-        { error: "The supporting document could not be found. Please upload it again." },
+        { error: "The supporting document is invalid or could not be found. Please upload it again." },
         { status: 400 }
       );
     }
@@ -199,11 +196,14 @@ export async function POST(req: NextRequest) {
           /*
            * Every new submission starts as pending.
            */
-          status: "PENDING_REVIEW",
+          status: "PENDING_ACADEMY_REVIEW",
 
           rejectionReason: null,
           reviewedBy: null,
           reviewedAt: null,
+          academyReviewedBy: null,
+          academyReviewedAt: null,
+          academyReviewerRole: null,
         },
       });
 
@@ -211,7 +211,7 @@ export async function POST(req: NextRequest) {
       {
         success: true,
         message:
-          "Tournament record submitted successfully. It is now pending verification.",
+          "Tournament record submitted successfully. It is now awaiting verification by your academy or coach.",
         history,
       },
       {

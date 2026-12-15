@@ -3,7 +3,6 @@ import { prisma } from "@/lib/prisma";
 import { verifyToken } from "@/lib/jwt";
 import { calculateTournamentPoints } from "@/lib/points";
 import {
-  isPrivateTournamentHistoryDocumentPath,
   requiresTournamentHistoryProof,
 } from "@/lib/tournament-history-validation";
 import { privateTournamentHistoryDocumentExists } from "@/lib/tournament-history-documents";
@@ -142,14 +141,10 @@ export async function PATCH(
           medal: existing.medal || "NONE",
           position: existing.position,
         }) &&
-        (!isPrivateTournamentHistoryDocumentPath(
+        !(await privateTournamentHistoryDocumentExists(
           existing.documentPath,
           existing.boxer.userId
-        ) ||
-          !(await privateTournamentHistoryDocumentExists(
-            existing.documentPath,
-            existing.boxer.userId
-          )))
+        ))
       ) {
         return NextResponse.json(
           {
