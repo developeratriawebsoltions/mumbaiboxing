@@ -58,10 +58,9 @@ const navLinks: NavLink[] = [
     ],
   },
   { label: "Tournaments", href: "/events" },
-  { label: "Previous Events", href: "/previous-events" },
   { label: "Rankings", href: "/rankings" },
   { label: "Academies", href: "/academies" },
-  { label: "News", href: "/news" },
+  { label: "Become a Volunteer", href: "/careers" },
   { label: "Contact", href: "/contact" },
 ];
 
