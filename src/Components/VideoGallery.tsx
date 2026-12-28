@@ -7,11 +7,11 @@ import { Play } from "lucide-react";
 const videos = [
   {
     id: "facebook-boxing",
-    title: "North Bombay Boxing Association",
+    title: "12 Medals for Team NBDABA | Maharashtra State Boxing Championship 2026",
     platform: "Facebook",
     thumbnail: "/videos/facebook-boxing.jpg",
     embedUrl:
-      "https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2F100064920493973%2Fposts%2F1589462076561127%2F&show_text=false&width=500",
+      "https://www.facebook.com/plugins/post.php?href=https%3A%2F%2Fwww.facebook.com%2F100064920493973%2Fposts%2F1650977777076223%2F&show_text=true&width=500",
     allow:
       "autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share",
   },
