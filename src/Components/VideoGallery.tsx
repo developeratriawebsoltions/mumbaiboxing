@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { Play } from "lucide-react";
+import { ExternalLink, Play } from "lucide-react";
 
 const videos = [
   {
@@ -10,6 +10,8 @@ const videos = [
     title: "12 Medals for Team NBDABA | Maharashtra State Boxing Championship 2026",
     platform: "Facebook",
     thumbnail: "/videos/facebook-boxing.jpg",
+    sourceUrl:
+      "https://www.facebook.com/100064920493973/posts/1650977777076223/",
     embedUrl:
       "https://www.facebook.com/plugins/post.php?href=https%3A%2F%2Fwww.facebook.com%2F100064920493973%2Fposts%2F1650977777076223%2F&show_text=true&width=500",
     allow:
@@ -24,6 +26,17 @@ const videos = [
       "https://www.youtube-nocookie.com/embed/CzvMZEFaYF0?autoplay=1&rel=0",
     allow:
       "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share",
+  },
+  {
+    id: "facebook-boxing-2",
+    title: "North Bombay District Amateur Boxing Association",
+    platform: "Facebook",
+    thumbnail: "/videos/facebook-boxing.jpg",
+    sourceUrl: "https://www.facebook.com/share/p/1R2U127aZk/",
+    embedUrl:
+      "https://www.facebook.com/plugins/post.php?href=https%3A%2F%2Fwww.facebook.com%2Fshare%2Fp%2F1R2U127aZk%2F&show_text=true&width=500",
+    allow:
+      "autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share",
   },
 ];
 
@@ -56,7 +69,7 @@ export default function VideoGallery({
         >
           Videos
         </h2>
-        <div className="grid grid-cols-1 gap-7 md:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-7 md:grid-cols-2">
           {videos.map((video) => (
             <article
               key={video.id}
@@ -66,10 +79,20 @@ export default function VideoGallery({
                   : "border-slate-200 bg-white shadow-[0_16px_45px_rgba(15,23,42,0.08)]"
               }`}
             >
-              <div className="relative aspect-video overflow-hidden bg-black">
+              <div
+                className={`relative overflow-hidden bg-black ${
+                  playingVideo === video.id && video.platform === "Facebook"
+                    ? "h-[780px]"
+                    : "aspect-video"
+                }`}
+              >
                 {playingVideo === video.id ? (
                   <iframe
-                    className="absolute inset-0 h-full w-full"
+                    className={`absolute inset-y-0 h-full w-full ${
+                      video.platform === "Facebook"
+                        ? "left-1/2 max-w-[500px] -translate-x-1/2"
+                        : "inset-x-0"
+                    }`}
                     src={video.embedUrl}
                     title={video.title}
                     allow={video.allow}
@@ -108,6 +131,21 @@ export default function VideoGallery({
                 >
                   {video.title}
                 </h3>
+                {video.platform === "Facebook" && (
+                  <a
+                    href={video.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`mt-3 inline-flex items-center gap-1.5 text-xs font-bold ${
+                      isDark
+                        ? "text-red-400 hover:text-red-300"
+                        : "text-red-600 hover:text-red-700"
+                    }`}
+                  >
+                    Watch the full post on Facebook
+                    <ExternalLink size={13} aria-hidden="true" />
+                  </a>
+                )}
               </div>
             </article>
           ))}

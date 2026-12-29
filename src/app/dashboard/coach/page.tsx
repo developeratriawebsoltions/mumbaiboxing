@@ -1175,7 +1175,7 @@ export default function CoachDashboard() {
 
         {/* MAIN THREE-COLUMN ROW */}
         <div className="grid items-stretch gap-5 xl:grid-cols-3">
-          <section className="rounded-[22px] border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
+          <section id="profile" className="scroll-mt-6 rounded-[22px] border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
             <CoachSectionTitle icon={<UserRound className="h-5 w-5" />} title="Coach Profile" subtitle="Your registered information" />
             <div className="mt-6 flex items-center gap-4 rounded-2xl bg-slate-50 p-4">
               <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[#07172c] text-2xl font-black text-white">

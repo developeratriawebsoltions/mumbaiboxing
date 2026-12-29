@@ -1,5 +1,40 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { calculateTournamentPoints } from "@/lib/points";
+
+const rankingBoxerSelect = {
+  id: true,
+  name: true,
+  gender: true,
+  category: true,
+  weight: true,
+  weightCategory: true,
+  ageGroup: true,
+  academy: {
+    select: {
+      id: true,
+      name: true,
+    },
+  },
+  user: {
+    select: {
+      membershipId: true,
+      registrationStatus: true,
+    },
+  },
+} as const;
+
+type RankingBoxerProfile = {
+  id: number;
+  name: string;
+  gender: string | null;
+  category: string | null;
+  weight: string | null;
+  weightCategory: string | null;
+  ageGroup: string | null;
+  academy: { id: number; name: string } | null;
+  user: { membershipId: string | null; registrationStatus: string };
+};
 
 export async function GET(req: NextRequest) {
   try {
@@ -10,6 +45,7 @@ export async function GET(req: NextRequest) {
     const gender = searchParams.get("gender");
     const weightCategory = searchParams.get("weightCategory");
     const limitParam = searchParams.get("limit");
+    const includePending = searchParams.get("includePending") === "true";
 
     /*
      * Default season = current year.
@@ -107,28 +143,7 @@ export async function GET(req: NextRequest) {
 
       include: {
         boxer: {
-          select: {
-            id: true,
-            name: true,
-            gender: true,
-            category: true,
-            weight: true,
-            weightCategory: true,
-            ageGroup: true,
-            rank: true,
-            academy: {
-              select: {
-                id: true,
-                name: true,
-              },
-            },
-            user: {
-              select: {
-                membershipId: true,
-                registrationStatus: true,
-              },
-            },
-          },
+          select: rankingBoxerSelect,
         },
 
         history: {
@@ -142,8 +157,41 @@ export async function GET(req: NextRequest) {
       },
     });
 
+    const pendingHistoryRecords = includePending
+      ? await prisma.boxer_tournament_history.findMany({
+          where: {
+            status: "PENDING_REVIEW",
+            boxer: boxerWhere,
+            ...(season !== null
+              ? {
+                  OR: [
+                    {
+                      tournamentDate: {
+                        gte: new Date(Date.UTC(season, 0, 1)),
+                        lt: new Date(Date.UTC(season + 1, 0, 1)),
+                      },
+                    },
+                    {
+                      tournamentDate: null,
+                      createdAt: {
+                        gte: new Date(Date.UTC(season, 0, 1)),
+                        lt: new Date(Date.UTC(season + 1, 0, 1)),
+                      },
+                    },
+                  ],
+                }
+              : {}),
+          },
+          include: {
+            boxer: {
+              select: rankingBoxerSelect,
+            },
+          },
+        })
+      : [];
+
     /*
-     * Group all points by boxer.
+     * Group approved points and verified, provisional history by boxer.
      */
     const boxerMap = new Map<
       number,
@@ -162,6 +210,8 @@ export async function GET(req: NextRequest) {
         } | null;
         points: number;
         tournaments: number;
+        provisionalPoints: number;
+        pendingTournaments: number;
         gold: number;
         silver: number;
         bronze: number;
@@ -169,9 +219,7 @@ export async function GET(req: NextRequest) {
       }
     >();
 
-    for (const record of pointsRecords) {
-      const boxer = record.boxer;
-
+    const getOrCreateEntry = (boxer: RankingBoxerProfile) => {
       let entry = boxerMap.get(boxer.id);
 
       if (!entry) {
@@ -187,6 +235,8 @@ export async function GET(req: NextRequest) {
           academy: boxer.academy,
           points: 0,
           tournaments: 0,
+          provisionalPoints: 0,
+          pendingTournaments: 0,
           gold: 0,
           silver: 0,
           bronze: 0,
@@ -196,20 +246,26 @@ export async function GET(req: NextRequest) {
         boxerMap.set(boxer.id, entry);
       }
 
+      return entry;
+    };
+
+    const addMedal = (
+      entry: { gold: number; silver: number; bronze: number },
+      medal: string | null
+    ) => {
+      const normalizedMedal = String(medal || "").trim().toUpperCase();
+      if (normalizedMedal === "GOLD") entry.gold += 1;
+      else if (normalizedMedal === "SILVER") entry.silver += 1;
+      else if (normalizedMedal === "BRONZE") entry.bronze += 1;
+    };
+
+    for (const record of pointsRecords) {
+      const boxer = record.boxer;
+      const entry = getOrCreateEntry(boxer);
+
       entry.points += record.points;
       entry.tournaments += 1;
-
-      const medal = String(record.medal || "")
-        .trim()
-        .toUpperCase();
-
-      if (medal === "GOLD") {
-        entry.gold += 1;
-      } else if (medal === "SILVER") {
-        entry.silver += 1;
-      } else if (medal === "BRONZE") {
-        entry.bronze += 1;
-      }
+      addMedal(entry, record.medal);
 
       const tournamentDate = record.history.tournamentDate;
 
@@ -217,6 +273,30 @@ export async function GET(req: NextRequest) {
         tournamentDate &&
         (!entry.latestTournamentDate ||
           tournamentDate > entry.latestTournamentDate)
+      ) {
+        entry.latestTournamentDate = tournamentDate;
+      }
+    }
+
+    for (const history of pendingHistoryRecords) {
+      const points = calculateTournamentPoints({
+        tournamentType: history.tournamentType,
+        medal: history.medal,
+      });
+
+      if (points <= 0) continue;
+
+      const entry = getOrCreateEntry(history.boxer);
+      entry.points += points;
+      entry.provisionalPoints += points;
+      entry.tournaments += 1;
+      entry.pendingTournaments += 1;
+      addMedal(entry, history.medal);
+
+      const tournamentDate = history.tournamentDate ?? history.createdAt;
+      if (
+        !entry.latestTournamentDate ||
+        tournamentDate > entry.latestTournamentDate
       ) {
         entry.latestTournamentDate = tournamentDate;
       }
@@ -280,6 +360,8 @@ export async function GET(req: NextRequest) {
 
         points: boxer.points,
         tournaments: boxer.tournaments,
+        provisionalPoints: boxer.provisionalPoints,
+        pendingTournaments: boxer.pendingTournaments,
 
         medals: {
           gold: boxer.gold,

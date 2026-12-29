@@ -21,6 +21,7 @@ import {
   ChevronDown,
   ClipboardCheck,
   ClipboardPenLine,
+  Mail,
 } from "lucide-react";
 
 type MenuItem = {
@@ -95,7 +96,7 @@ const MENUS: Record<string, MenuSection[]> = {
           icon: Trophy,
         },
         {
-          name: "Tournament Review",
+          name: "Association Verification",
           href: "/dashboard/admin/tournament-history",
           icon: ClipboardCheck,
         },
@@ -103,6 +104,11 @@ const MENUS: Record<string, MenuSection[]> = {
           name: "Documents",
           href: "/dashboard/documents",
           icon: FileText,
+        },
+        {
+          name: "Broadcast Email",
+          href: "/dashboard/association",
+          icon: Mail,
         },
       ],
     },
@@ -158,9 +164,32 @@ const MENUS: Record<string, MenuSection[]> = {
           icon: Trophy,
         },
         {
+          name: "Association Verification",
+          href: "/dashboard/admin/tournament-history",
+          icon: ClipboardCheck,
+        },
+        {
           name: "Document Review",
           href: "/dashboard/documents",
           icon: FileText,
+        },
+        {
+          name: "Broadcast Email",
+          href: "/dashboard/association",
+          icon: Mail,
+        },
+      ],
+    },
+  ],
+
+  association: [
+    {
+      group: "Communications",
+      items: [
+        {
+          name: "Broadcast Email",
+          href: "/dashboard/association",
+          icon: Mail,
         },
       ],
     },
@@ -187,7 +216,7 @@ const MENUS: Record<string, MenuSection[]> = {
       items: [
         {
           name: "My Profile",
-          href: "/dashboard/boxer",
+          href: "/dashboard/boxer#profile",
           icon: UserRound,
         },
         {
@@ -251,7 +280,7 @@ const MENUS: Record<string, MenuSection[]> = {
       items: [
         {
           name: "My Profile",
-          href: "/dashboard/coach",
+          href: "/dashboard/coach#profile",
           icon: UserRound,
         },
         {
@@ -284,11 +313,6 @@ const MENUS: Record<string, MenuSection[]> = {
           name: "Tournaments",
           href: "/dashboard/tournament",
           icon: Trophy,
-        },
-        {
-          name: "Rankings",
-          href: "/dashboard/ranking",
-          icon: BarChart3,
         },
         {
           name: "Payment Receipts",
@@ -411,6 +435,7 @@ export default function Sidebar({
   const [role, setRole] = useState(propRole ?? "");
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
+  const [currentHash, setCurrentHash] = useState("");
 
   /* =======================================================
      LOAD CURRENT USER
@@ -426,6 +451,14 @@ export default function Sidebar({
       })
       .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    const updateHash = () => setCurrentHash(window.location.hash);
+    updateHash();
+    window.addEventListener("hashchange", updateHash);
+
+    return () => window.removeEventListener("hashchange", updateHash);
+  }, [path]);
 
   /* =======================================================
      LOGOUT
@@ -447,6 +480,14 @@ export default function Sidebar({
   const normalizedRole = role.toLowerCase();
 
   const menu = MENUS[normalizedRole] ?? [];
+  const normalizedPath = path.replace(/\/+$/, "") || "/";
+  const activeItem = menu
+    .flatMap((section) => section.items)
+    .find((item) => {
+      const [itemPath, itemHash] = item.href.split("#");
+      if (itemPath !== normalizedPath) return false;
+      return itemHash ? currentHash === `#${itemHash}` : currentHash === "";
+    });
 
   /* =======================================================
      USER INITIAL
@@ -481,6 +522,8 @@ export default function Sidebar({
         ? "/dashboard/superadmin"
         : normalizedRole === "referee_judge"
           ? "/dashboard/referee-judge"
+          : normalizedRole === "association"
+            ? "/dashboard/association"
           : "/dashboard";
 
   /* =======================================================
@@ -509,7 +552,7 @@ export default function Sidebar({
           BRAND
           =================================================== */}
 
-      <div className="shrink-0 px-6 pt-8 pb-7">
+      <div className="shrink-0 px-6 pt-6 pb-5">
         <Link
           href={brandHref}
           className="block"
@@ -531,20 +574,20 @@ export default function Sidebar({
           NAVIGATION
           =================================================== */}
 
-      <nav className="flex-1 overflow-hidden px-3 pb-5">
+      <nav className="flex-1 overflow-y-auto overflow-x-hidden px-3 pb-3 scrollbar-none">
         {menu.map((section) => (
           <div
             key={section.group}
-            className="mb-7"
+            className="mb-5"
           >
             {/* Section title */}
 
             <p
               className="
                 px-3
-                mb-3
-                text-[12px]
-                font-medium
+                mb-1.5
+                text-[11px]
+                font-semibold
                 uppercase
                 tracking-[0.08em]
                 text-slate-400
@@ -555,9 +598,9 @@ export default function Sidebar({
 
             {/* Menu items */}
 
-            <div className="space-y-1">
+            <div className="space-y-0.5">
               {section.items.map((item) => {
-                const isActive = path === item.href;
+                const isActive = item === activeItem;
 
                 const Icon = item.icon;
 
@@ -565,15 +608,16 @@ export default function Sidebar({
                   <Link
                     key={`${item.href}-${item.name}`}
                     href={item.href}
+                    aria-current={isActive ? "page" : undefined}
                     className={[
                       "group",
                       "flex",
                       "items-center",
-                      "gap-4",
+                      "gap-3",
                       "rounded-xl",
                       "px-3",
-                      "py-3",
-                      "text-[15px]",
+                      "py-2",
+                      "text-[14px]",
                       "font-medium",
                       "transition-all",
                       "duration-200",
@@ -596,8 +640,8 @@ export default function Sidebar({
 
                     <span
                       className={[
-                        "w-6",
-                        "h-6",
+                        "w-5",
+                        "h-5",
                         "shrink-0",
                         "flex",
                         "items-center",
@@ -610,7 +654,7 @@ export default function Sidebar({
                       ].join(" ")}
                     >
                       <Icon
-                        size={20}
+                        size={18}
                         strokeWidth={1.9}
                       />
                     </span>

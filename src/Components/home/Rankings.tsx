@@ -28,6 +28,8 @@ type Ranking = {
   } | null;
   points: number;
   tournaments: number;
+  provisionalPoints?: number;
+  pendingTournaments?: number;
   medals: {
     gold: number;
     silver: number;
@@ -127,8 +129,8 @@ export default function RankingsPage() {
 
         const url =
           seasonFilter === "all"
-            ? "/api/rankings?season=all"
-            : "/api/rankings";
+            ? "/api/rankings?season=all&includePending=true"
+            : "/api/rankings?includePending=true";
 
         const response = await fetch(url, {
           cache: "no-store",
@@ -572,6 +574,11 @@ export default function RankingsPage() {
                               {ranking.academy?.name ||
                                 "North Bombay District Amateur Boxing Association (NBDABA)"}
                             </p>
+                            {ranking.pendingTournaments ? (
+                              <p className="mt-1 text-[9px] font-bold text-amber-400">
+                                Provisional · awaiting association approval
+                              </p>
+                            ) : null}
 
                           </div>
 
@@ -588,6 +595,11 @@ export default function RankingsPage() {
                             <p className="mt-1 text-3xl font-black text-white">
                               {ranking.points}
                             </p>
+                            {ranking.provisionalPoints ? (
+                              <p className="mt-1 text-[9px] font-semibold text-amber-400">
+                                {ranking.provisionalPoints} provisional
+                              </p>
+                            ) : null}
 
                           </div>
 
@@ -802,6 +814,11 @@ export default function RankingsPage() {
                               {ranking.membershipId ||
                                 "Membership ID unavailable"}
                             </p>
+                            {ranking.pendingTournaments ? (
+                              <p className="mt-1 text-[9px] font-bold text-amber-400">
+                                Provisional · awaiting association approval
+                              </p>
+                            ) : null}
 
                           </div>
 
@@ -857,6 +874,11 @@ export default function RankingsPage() {
                           <p className="text-base font-black text-red-500">
                             {ranking.points}
                           </p>
+                          {ranking.provisionalPoints ? (
+                            <p className="mt-1 text-[9px] font-semibold text-amber-400">
+                              {ranking.provisionalPoints} provisional
+                            </p>
+                          ) : null}
 
                           <p className="text-[8px] font-bold uppercase tracking-[0.12em] text-slate-700">
                             points
@@ -904,6 +926,11 @@ export default function RankingsPage() {
                                 {ranking.academy?.name ||
                                   "North Bombay District Amateur Boxing Association (NBDABA)"}
                               </p>
+                              {ranking.pendingTournaments ? (
+                                <p className="mt-1 text-[9px] font-bold text-amber-400">
+                                  Provisional · awaiting association approval
+                                </p>
+                              ) : null}
 
                             </div>
 
@@ -914,6 +941,11 @@ export default function RankingsPage() {
                             <p className="text-base font-black text-red-500">
                               {ranking.points}
                             </p>
+                            {ranking.provisionalPoints ? (
+                              <p className="mt-1 text-[9px] font-semibold text-amber-400">
+                                {ranking.provisionalPoints} provisional
+                              </p>
+                            ) : null}
 
                             <p className="text-[8px] font-bold uppercase tracking-[0.1em] text-slate-700">
                               pts
