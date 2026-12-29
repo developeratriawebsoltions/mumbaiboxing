@@ -1,11 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 
 import {
-  ArrowRight,
-  BarChart3,
   ChevronDown,
   Medal,
   Search,
@@ -51,18 +48,22 @@ type RankingsResponse = {
 const tabs = [
   {
     label: "ALL",
+    displayName: "All",
     value: "all",
   },
   {
     label: "SENIOR",
+    displayName: "Senior",
     value: "Senior",
   },
   {
     label: "YOUTH",
+    displayName: "Youth",
     value: "Youth",
   },
   {
     label: "WOMEN",
+    displayName: "Women",
     value: "Women",
   },
 ] as const;
@@ -292,192 +293,61 @@ export default function RankingsPage() {
   return (
     <div className="home-rankings min-h-screen bg-[#f7f8fa] text-[#081019]">
      
-
-      {/* =========================================================
-          HERO
-      ========================================================= */}
-
-      <section className="home-rankings-hero relative isolate overflow-hidden border-b border-white/10 bg-[#05070a]">
-
-        <div aria-hidden="true" className="home-rankings-hero-art pointer-events-none absolute inset-0" />
-
-        <div className="home-rankings-hero-content relative mx-auto max-w-[1600px] px-5 py-20 sm:px-7 sm:py-24 lg:px-8 lg:py-28 xl:px-10 2xl:px-12">
-
-          {/* Breadcrumb */}
-
-          <div className="mb-10 flex items-center gap-2 text-xl text-slate-500">
-
-            <Link
-              href="/"
-              className="transition-colors hover:text-white"
-            >
-              Home
-            </Link>
-
-            <span className="text-slate-700">
-              /
-            </span>
-
-            <span className="text-red-500">
-              Rankings
-            </span>
-
-          </div>
-
-          <div className="max-w-[1000px]">
-
-            <div className="mb-5 flex items-center gap-3">
-
-              <span className="h-[2px] w-9 bg-red-600" />
-
-              <p className="text-[16px] font-bold uppercase tracking-[0.28em] text-red-500">
-                North Bombay District Amateur Boxing Association (NBDABA)
-              </p>
-
-            </div>
-
-            <h1 className="text-5xl font-black leading-[0.95] tracking-[-0.045em] sm:text-6xl lg:text-7xl xl:text-[82px]">
-              BOXING{" "}
-              <span className="text-red-500">
-                RANKINGS
-              </span>
-            </h1>
-
-
-<p className="mt-7 max-w-[850px] text-lg leading-8 text-slate-400 sm:text-xl sm:leading-9 lg:text-2xl">
-  Explore verified athlete performances across tournaments, weight
-  categories, medals, and ranking points. Every ranking reflects
-  approved tournament results recorded by the Mumbai Boxing Association.
-</p>
-
-
-          </div>
-
-          {/* Hero Meta */}
-
-          <div className="home-rankings-hero-meta mt-10 flex flex-wrap gap-3">
-
-            <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.035] px-4 py-3">
-
-              <BarChart3
-                size={15}
-                className="text-red-500"
-              />
-
-              <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
-                {season
-                  ? `Season ${season}`
-                  : "Current Season"}
-              </span>
-
-            </div>
-
-            <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.035] px-4 py-3">
-
-              <ShieldCheck
-                size={15}
-                className="text-red-500"
-              />
-
-              <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
-                Verified Results
-              </span>
-
-            </div>
-
-          </div>
-
-        </div>
-      </section>
-
       {/* =========================================================
           STATS
       ========================================================= */}
 
-      <section className="home-rankings-stats border-b border-white/10 bg-[#090c11]">
-
-        <div className="mx-auto grid max-w-[1600px] grid-cols-2 px-5 sm:px-7 lg:grid-cols-4 lg:px-8 xl:px-10 2xl:px-12">
-
-          <div className="home-rankings-stat-card border-b border-r border-white/10 px-4 py-8 sm:px-6 lg:border-b-0">
-
-            <div className="flex items-center gap-3">
-
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-red-500/10">
-                <Users size={17} className="text-red-500" />
-              </div>
-
-              <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-slate-600">
-                Ranked Athletes
-              </p>
-
+      <section
+        aria-label="Ranking statistics"
+        className="home-rankings-stats border-y border-slate-200 bg-[#f7f9fc]"
+      >
+        <div className="mx-auto max-w-[1920px] px-5 py-5 sm:px-8 sm:py-6 lg:px-12">
+          <dl className="grid grid-cols-2 divide-x divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white md:grid-cols-4 md:divide-y-0">
+            <div className="grid grid-cols-[40px_minmax(0,1fr)] items-center gap-x-3 p-4 sm:p-5 lg:gap-x-4 lg:p-6">
+              <dt className="col-span-2 row-start-1 grid grid-cols-[40px_minmax(0,1fr)] items-center gap-x-3 text-xs font-medium text-slate-600">
+                <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-lg bg-red-50 text-red-700">
+                  <Users size={19} />
+                </span>
+                Ranked athletes
+              </dt>
+              <dd className="col-start-2 row-start-2 mt-1 text-2xl font-bold tabular-nums text-slate-950">
+                {loading ? "—" : filteredRankings.length}
+              </dd>
             </div>
-
-            <p className="mt-5 text-3xl font-black text-white">
-              {loading ? "—" : filteredRankings.length}
-            </p>
-
-          </div>
-
-          <div className="home-rankings-stat-card border-b border-white/10 px-4 py-8 sm:px-6 lg:border-b-0 lg:border-r">
-
-            <div className="flex items-center gap-3">
-
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-red-500/10">
-                <Trophy size={17} className="text-red-500" />
-              </div>
-
-              <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-slate-600">
-                Tournament Entries
-              </p>
-
+            <div className="grid grid-cols-[40px_minmax(0,1fr)] items-center gap-x-3 p-4 sm:p-5 lg:gap-x-4 lg:p-6">
+              <dt className="col-span-2 row-start-1 grid grid-cols-[40px_minmax(0,1fr)] items-center gap-x-3 text-xs font-medium text-slate-600">
+                <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-lg bg-red-50 text-red-700">
+                  <Trophy size={19} />
+                </span>
+                Tournament entries
+              </dt>
+              <dd className="col-start-2 row-start-2 mt-1 text-2xl font-bold tabular-nums text-slate-950">
+                {loading ? "—" : totalTournaments}
+              </dd>
             </div>
-
-            <p className="mt-5 text-3xl font-black text-white">
-              {loading ? "—" : totalTournaments}
-            </p>
-
-          </div>
-
-          <div className="home-rankings-stat-card border-r border-white/10 px-4 py-8 sm:px-6">
-
-            <div className="flex items-center gap-3">
-
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-red-500/10">
-                <Target size={17} className="text-red-500" />
-              </div>
-
-              <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-slate-600">
-                Total Points
-              </p>
-
+            <div className="grid grid-cols-[40px_minmax(0,1fr)] items-center gap-x-3 p-4 sm:p-5 lg:gap-x-4 lg:p-6">
+              <dt className="col-span-2 row-start-1 grid grid-cols-[40px_minmax(0,1fr)] items-center gap-x-3 text-xs font-medium text-slate-600">
+                <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-lg bg-red-50 text-red-700">
+                  <Target size={19} />
+                </span>
+                Total points
+              </dt>
+              <dd className="col-start-2 row-start-2 mt-1 text-2xl font-bold tabular-nums text-slate-950">
+                {loading ? "—" : totalPoints}
+              </dd>
             </div>
-
-            <p className="mt-5 text-3xl font-black text-white">
-              {loading ? "—" : totalPoints}
-            </p>
-
-          </div>
-
-          <div className="home-rankings-stat-card px-4 py-8 sm:px-6">
-
-            <div className="flex items-center gap-3">
-
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-red-500/10">
-                <Medal size={17} className="text-red-500" />
-              </div>
-
-              <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-slate-600">
-                Gold Medals
-              </p>
-
+            <div className="grid grid-cols-[40px_minmax(0,1fr)] items-center gap-x-3 p-4 sm:p-5 lg:gap-x-4 lg:p-6">
+              <dt className="col-span-2 row-start-1 grid grid-cols-[40px_minmax(0,1fr)] items-center gap-x-3 text-xs font-medium text-slate-600">
+                <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-lg bg-red-50 text-red-700">
+                  <Medal size={19} />
+                </span>
+                Gold medals
+              </dt>
+              <dd className="col-start-2 row-start-2 mt-1 text-2xl font-bold tabular-nums text-slate-950">
+                {loading ? "—" : totalGold}
+              </dd>
             </div>
-
-            <p className="mt-5 text-3xl font-black text-white">
-              {loading ? "—" : totalGold}
-            </p>
-
-          </div>
-
+          </dl>
         </div>
       </section>
 
@@ -487,49 +357,54 @@ export default function RankingsPage() {
 
       <section className="home-rankings-board relative overflow-hidden bg-[#05070a]">
 
-        <div className="pointer-events-none absolute -left-40 top-40 h-[500px] w-[500px] rounded-full bg-red-600/[0.035] blur-[150px]" />
-
-        <div className="relative mx-auto max-w-[1600px] px-5 py-20 sm:px-7 sm:py-24 lg:px-8 lg:py-28 xl:px-10 2xl:px-12">
+        <div className="relative mx-auto max-w-[1920px] px-5 py-14 sm:px-8 sm:py-16 lg:px-12">
 
           {/* Section Header */}
 
-          <div className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="mb-7 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
 
             <div>
 
-              <div className="mb-5 flex items-center gap-3">
+              <div className="mb-2 flex items-center gap-2">
 
-                <span className="h-[2px] w-8 bg-red-500" />
+                <span className="h-2 w-2 rounded-full bg-red-600" />
 
-                <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-red-500">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-red-700">
                   Official Leaderboard
                 </p>
 
               </div>
 
-              <h2 className="text-4xl font-black tracking-[-0.04em] text-white sm:text-5xl lg:text-6xl">
-                ATHLETE{" "}
-                <span className="text-red-500">
-                  RANKINGS
-                </span>
+              <h2 className="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
+                Ranked athletes
               </h2>
 
-              <p className="mt-2 text-sm text-slate-500">
-                Explore the latest rankings across different categories and age groups.
+              <p className="mt-2 text-sm text-slate-600">
+                Browse published standings by division, academy, medals, and points.
               </p>
 
             </div>
 
             {/* Season selector */}
 
-            <div className="relative">
+            <div className="flex flex-col gap-1.5">
+
+              <label
+                htmlFor="ranking-season"
+                className="text-xs font-semibold text-slate-600"
+              >
+                Season
+              </label>
+
+              <div className="relative">
 
               <select
+                id="ranking-season"
                 value={seasonFilter}
                 onChange={(e) =>
                   setSeasonFilter(e.target.value)
                 }
-                className="appearance-none rounded-xl border border-white/10 bg-[#090c11] py-3 pl-4 pr-10 text-xs font-bold uppercase tracking-[0.1em] text-slate-300 outline-none transition-colors focus:border-red-500/40"
+                className="appearance-none rounded-lg border border-slate-200 bg-white py-3 pl-4 pr-10 text-sm font-medium text-slate-800 outline-none transition-colors focus:border-red-600"
               >
                 <option value="current">
                   Current Season
@@ -542,8 +417,10 @@ export default function RankingsPage() {
 
               <ChevronDown
                 size={15}
-                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-600"
+                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-500"
               />
+
+              </div>
 
             </div>
 
@@ -553,11 +430,15 @@ export default function RankingsPage() {
               CONTROLS
           ===================================================== */}
 
-          <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="mb-6 flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-3 sm:p-4 lg:flex-row lg:items-center lg:justify-between">
 
             {/* Tabs */}
 
-            <div className="flex gap-2 overflow-x-auto">
+            <div
+              role="group"
+              aria-label="Filter rankings by category"
+              className="flex gap-2 overflow-x-auto"
+            >
 
               {tabs.map((item) => {
 
@@ -567,16 +448,17 @@ export default function RankingsPage() {
                   <button
                     key={item.label}
                     type="button"
+                    aria-pressed={active}
                     onClick={() =>
                       setTab(item.label)
                     }
-                    className={`shrink-0 rounded-full px-5 py-2.5 text-[10px] font-black tracking-[0.1em] transition-all duration-200 ${
+                    className={`shrink-0 rounded-lg px-4 py-2.5 text-xs font-semibold tracking-wide transition-colors ${
                       active
-                        ? "bg-red-600 text-white shadow-[0_8px_25px_rgba(220,38,38,0.18)]"
-                        : "border border-white/10 bg-white/[0.025] text-slate-500 hover:border-white/15 hover:bg-white/[0.05] hover:text-slate-300"
+                        ? "bg-red-600 text-white"
+                        : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                     }`}
                   >
-                    {item.label}
+                    {item.displayName}
                   </button>
                 );
               })}
@@ -585,21 +467,26 @@ export default function RankingsPage() {
 
             {/* Search */}
 
-            <div className="relative w-full lg:w-[300px]">
+            <div className="relative w-full sm:max-w-[340px] lg:w-[340px]">
+
+              <label htmlFor="ranking-search" className="sr-only">
+                Search athletes, academies, or membership IDs
+              </label>
 
               <Search
                 size={15}
-                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-600"
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500"
               />
 
               <input
-                type="text"
+                id="ranking-search"
+                type="search"
                 value={search}
                 onChange={(e) =>
                   setSearch(e.target.value)
                 }
-                placeholder="Search athletes, academy or membership..."
-                className="w-full rounded-xl border border-white/10 bg-[#090c11] py-3 pl-10 pr-4 text-xs text-white outline-none placeholder:text-slate-700 focus:border-red-500/40"
+                placeholder="Name, academy, or member ID"
+                className="w-full rounded-lg border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-red-600"
               />
 
             </div>
@@ -733,11 +620,9 @@ export default function RankingsPage() {
               TABLE
           ===================================================== */}
 
-          <div className="overflow-hidden rounded-[26px] border border-white/10 bg-[#090c11] shadow-[0_25px_70px_rgba(0,0,0,0.3)]">
+          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
 
-            {/* Top red line */}
-
-            <div className="h-px bg-gradient-to-r from-transparent via-red-500/60 to-transparent" />
+            <div className="h-1 bg-red-700" />
 
             {/* Table Header */}
 
@@ -825,20 +710,37 @@ export default function RankingsPage() {
 
             ) : filteredRankings.length === 0 ? (
 
-              <div className="home-rankings-empty px-5 py-20 text-center">
-
-                <Trophy
-                  size={36}
-                  className="mx-auto text-slate-700"
-                />
-
-                <p className="mt-4 text-sm font-semibold text-slate-400">
-                  No rankings available
+              <div
+                className="home-rankings-empty px-5 text-center"
+                role="status"
+                aria-live="polite"
+              >
+                <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-500">
+                  <Trophy size={21} />
+                </div>
+                <p className="home-rankings-empty-title mt-3 text-base font-semibold text-slate-900">
+                  {rankings.length === 0
+                    ? "Rankings are not published yet"
+                    : "No athletes match these filters"}
                 </p>
-
-                <p className="mt-2 text-xs text-slate-600">
-                  Rankings will appear here once data is available.
+                <p className="home-rankings-empty-description mt-1 text-sm text-slate-600">
+                  {rankings.length === 0
+                    ? "Approved tournament results will appear here once they are available."
+                    : "Try another category or search term, or clear your filters."}
                 </p>
+                {rankings.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTab("ALL");
+                      setSearch("");
+                      setSeasonFilter("current");
+                    }}
+                    className="mt-4 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+                  >
+                    Clear filters
+                  </button>
+                )}
 
               </div>
 
@@ -1106,304 +1008,177 @@ export default function RankingsPage() {
         </div>
       </section>
 
-      {/* =========================================================
-          MEDAL SUMMARY
-      ========================================================= */}
-
-      <section className="home-rankings-medals border-y border-white/10 bg-[#090c11]">
-
-        <div className="mx-auto max-w-[1600px] px-5 py-20 sm:px-7 sm:py-24 lg:px-8 lg:py-28 xl:px-10 2xl:px-12">
-
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-
-            <div>
-
-              <div className="flex items-center gap-3">
-
-                <span className="h-[2px] w-8 bg-red-600" />
-
-                <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-red-500">
-                  Performance Highlights
-                </p>
-
-              </div>
-
-              <h2 className="mt-4 text-4xl font-black tracking-tight text-white sm:text-5xl">
-                MEDALS &{" "}
-                <span className="text-red-500">
-                  ACHIEVEMENT
-                </span>
-              </h2>
-
-              <p className="mt-5 max-w-[600px] text-[15px] leading-7 text-slate-400 sm:text-base sm:leading-8">
-                Athlete rankings reflect accumulated performance from verified
-                tournament results. Medal counts provide a quick view of
-                competitive achievement.
-              </p>
-
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-
-              <div className="home-rankings-medal-card rounded-2xl border border-amber-500/15 bg-amber-500/[0.035] p-6">
-
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10">
-                  <Medal
-                    size={19}
-                    className="text-amber-400"
-                  />
-                </div>
-
-                <p className="mt-6 text-[9px] font-bold uppercase tracking-[0.15em] text-slate-600">
-                  Gold
-                </p>
-
-                <p className="mt-1 text-3xl font-black text-amber-400">
-                  {loading ? "—" : totalGold}
-                </p>
-
-              </div>
-
-              <div className="home-rankings-medal-card rounded-2xl border border-slate-400/15 bg-slate-400/[0.025] p-6">
-
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-400/10">
-                  <Medal
-                    size={19}
-                    className="text-slate-300"
-                  />
-                </div>
-
-                <p className="mt-6 text-[9px] font-bold uppercase tracking-[0.15em] text-slate-600">
-                  Silver
-                </p>
-
-                <p className="mt-1 text-3xl font-black text-slate-300">
-                  {loading ? "—" : totalSilver}
-                </p>
-
-              </div>
-
-              <div className="home-rankings-medal-card rounded-2xl border border-orange-500/15 bg-orange-500/[0.025] p-6">
-
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-500/10">
-                  <Medal
-                    size={19}
-                    className="text-orange-400"
-                  />
-                </div>
-
-                <p className="mt-6 text-[9px] font-bold uppercase tracking-[0.15em] text-slate-600">
-                  Bronze
-                </p>
-
-                <p className="mt-1 text-3xl font-black text-orange-400">
-                  {loading ? "—" : totalBronze}
-                </p>
-
-              </div>
-
-            </div>
-
-          </div>
-
-        </div>
-      </section>
-
-      {/* =========================================================
-          POINTS SYSTEM
-      ========================================================= */}
-
-      <section className="home-rankings-points relative overflow-hidden bg-[#05070a]">
-
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.02]"
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(15,23,42,0.8) 1px, transparent 1px), linear-gradient(90deg, rgba(15,23,42,0.8) 1px, transparent 1px)",
-            backgroundSize: "40px 40px",
-          }}
-        />
-
-        <div className="relative mx-auto max-w-[1600px] px-5 py-20 sm:px-7 sm:py-24 lg:px-8 lg:py-28 xl:px-10 2xl:px-12">
-
-          <div className="mb-12 max-w-[850px]">
-
-            <div className="flex items-center gap-3">
-
-              <span className="h-[2px] w-8 bg-red-600" />
-
-              <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-red-500">
-                Know the Structure
-              </p>
-
-            </div>
-
-            <h2 className="mt-4 text-4xl font-black tracking-tight text-white sm:text-5xl lg:text-6xl">
-              POINTS{" "}
-              <span className="text-red-500">
-                SYSTEM
-              </span>
-            </h2>
-
-            <p className="mt-5 max-w-[750px] text-[15px] leading-7 text-slate-400 sm:text-base sm:leading-8">
-              Points are awarded according to tournament level and verified
-              finishing position. Approved tournament history contributes to
-              an athlete&apos;s ranking score.
+      <section
+        aria-labelledby="ranking-medals-title"
+        className="border-y border-slate-200 bg-white"
+      >
+        <div className="mx-auto grid max-w-[1920px] gap-7 px-5 py-12 sm:px-8 sm:py-14 lg:grid-cols-[minmax(260px,0.8fr)_minmax(0,1.2fr)] lg:items-center lg:gap-12 lg:px-12">
+          <div>
+            <p className="text-sm font-semibold text-red-700">
+              Rankings overview
             </p>
-
+            <h2
+              id="ranking-medals-title"
+              className="mt-2 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl"
+            >
+              Medal summary
+            </h2>
+            <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600">
+              Medal totals for athletes in the current ranking view.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-
-            {pointsTable.map((item) => (
-
-              <article
-                key={item.type}
-                className="group rounded-[22px] border border-white/10 bg-[#090c11] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-red-500/20"
-              >
-
-                <div className="flex items-center justify-between">
-
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-500/10">
-                    <Trophy
-                      size={18}
-                      className="text-red-500"
-                    />
-                  </div>
-
-                  <span className="text-[9px] font-black uppercase tracking-[0.15em] text-slate-600">
-                    Tournament
-                  </span>
-
-                </div>
-
-                <h3 className="mt-6 text-xl font-black text-white">
-                  {item.type}
-                </h3>
-
-                <div className="mt-6 space-y-3">
-
-                  <div className="flex items-center justify-between border-b border-white/[0.05] pb-3">
-
-                    <span className="text-xs text-slate-500">
-                      Gold
-                    </span>
-
-                    <span className="text-sm font-black text-amber-400">
-                      {item.gold}
-                    </span>
-
-                  </div>
-
-                  <div className="flex items-center justify-between border-b border-white/[0.05] pb-3">
-
-                    <span className="text-xs text-slate-500">
-                      Silver
-                    </span>
-
-                    <span className="text-sm font-black text-slate-300">
-                      {item.silver}
-                    </span>
-
-                  </div>
-
-                  <div className="flex items-center justify-between border-b border-white/[0.05] pb-3">
-
-                    <span className="text-xs text-slate-500">
-                      Bronze
-                    </span>
-
-                    <span className="text-sm font-black text-orange-400">
-                      {item.bronze}
-                    </span>
-
-                  </div>
-
-                  <div className="flex items-center justify-between">
-
-                    <span className="text-xs text-slate-500">
-                      Participation
-                    </span>
-
-                    <span className="text-sm font-black text-red-500">
-                      {item.participation}
-                    </span>
-
-                  </div>
-
-                </div>
-
-              </article>
-
-            ))}
-
-          </div>
-
-        </div>
-      </section>
-
-      {/* =========================================================
-          METHODOLOGY / CTA
-      ========================================================= */}
-
-      <section className="home-rankings-cta relative overflow-hidden border-t border-white/10 bg-[#090c11]">
-
-        <div className="pointer-events-none absolute -left-40 -top-40 h-[450px] w-[450px] rounded-full bg-red-600/8 blur-3xl" />
-
-        <div className="pointer-events-none absolute -bottom-40 -right-40 h-[450px] w-[450px] rounded-full bg-red-600/5 blur-3xl" />
-
-        <div className="relative mx-auto max-w-[1600px] px-5 py-20 sm:px-7 sm:py-24 lg:px-8 lg:py-28 xl:px-10 2xl:px-12">
-
-          <div className="rounded-[28px] border border-white/10 bg-[#05070a] p-7 sm:p-10 lg:p-12">
-
-            <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_auto] lg:items-center">
-
-              <div className="max-w-[850px]">
-
-                <div className="flex items-center gap-3">
-
-                  <span className="h-[2px] w-8 bg-red-600" />
-
-                  <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-red-500">
-                    Train · Compete · Belong
-                  </p>
-
-                </div>
-
-                <h2 className="mt-4 text-3xl font-black tracking-tight text-white sm:text-4xl lg:text-5xl">
-                  EARN YOUR PLACE{" "}
-                  <span className="text-red-500">
-                    IN THE RANKINGS
-                  </span>
-                </h2>
-
-                <p className="mt-5 text-sm leading-7 text-slate-400 sm:text-base sm:leading-8">
-                  Participate in recognized competitions, build your record,
-                  represent your academy, and progress through the MBA
-                  competitive pathway.
-                </p>
-
-              </div>
-
-              <Link
-                href="/register"
-                className="group inline-flex items-center justify-center gap-3 rounded-xl bg-red-600 px-7 py-4 text-xs font-bold uppercase tracking-[0.12em] text-white transition-all duration-200 hover:bg-red-700 hover:shadow-[0_12px_35px_rgba(220,38,38,0.2)]"
-              >
-                Become a Member
-
-                <ArrowRight
-                  size={16}
-                  className="transition-transform duration-200 group-hover:translate-x-1"
-                />
-
-              </Link>
-
+          <dl className="grid grid-cols-1 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            <div className="flex items-center justify-between gap-4 p-4 sm:p-5">
+              <dt className="flex items-center gap-3 text-sm font-semibold text-slate-700">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
+                  <Medal size={19} />
+                </span>
+                Gold
+              </dt>
+              <dd className="text-2xl font-bold tabular-nums text-slate-950">
+                {loading ? "—" : totalGold}
+              </dd>
             </div>
-
-          </div>
-
+            <div className="flex items-center justify-between gap-4 p-4 sm:p-5">
+              <dt className="flex items-center gap-3 text-sm font-semibold text-slate-700">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+                  <Medal size={19} />
+                </span>
+                Silver
+              </dt>
+              <dd className="text-2xl font-bold tabular-nums text-slate-950">
+                {loading ? "—" : totalSilver}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between gap-4 p-4 sm:p-5">
+              <dt className="flex items-center gap-3 text-sm font-semibold text-slate-700">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-orange-50 text-orange-700">
+                  <Medal size={19} />
+                </span>
+                Bronze
+              </dt>
+              <dd className="text-2xl font-bold tabular-nums text-slate-950">
+                {loading ? "—" : totalBronze}
+              </dd>
+            </div>
+          </dl>
         </div>
       </section>
+
+      <section
+        aria-labelledby="ranking-points-title"
+        className="home-rankings-points-guide bg-[#f7f8fa]"
+      >
+        <div className="mx-auto max-w-[1920px] px-5 py-12 sm:px-8 sm:py-14 lg:px-12">
+          <div className="mb-7 flex flex-col gap-5 border-b border-slate-200 pb-6 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-red-700">
+                <span className="h-2 w-2 rounded-full bg-red-700" />
+                Ranking method
+              </p>
+              <h2
+                id="ranking-points-title"
+                className="mt-2 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl"
+              >
+                Points by tournament level
+              </h2>
+              <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
+                Verified results earn points based on tournament level and
+                finishing position.
+              </p>
+            </div>
+            <p className="inline-flex self-start rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 sm:self-auto">
+              {pointsTable.length} tournament levels
+            </p>
+          </div>
+
+          <div className="overflow-hidden rounded-xl border border-t-2 border-slate-200 border-t-red-700 bg-white shadow-sm">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[700px] table-fixed text-left text-sm">
+                <colgroup>
+                  <col className="w-[36%]" />
+                  <col className="w-[16%]" />
+                  <col className="w-[16%]" />
+                  <col className="w-[16%]" />
+                  <col className="w-[16%]" />
+                </colgroup>
+                <thead>
+                  <tr className="border-b border-slate-200 bg-slate-50">
+                    <th
+                      scope="col"
+                      rowSpan={2}
+                      className="px-5 py-4 align-middle text-xs font-semibold uppercase tracking-wide text-slate-600"
+                    >
+                      Tournament level
+                    </th>
+                    <th
+                      scope="colgroup"
+                      colSpan={4}
+                      className="px-5 py-3 text-center text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500"
+                    >
+                      Points awarded
+                    </th>
+                  </tr>
+                  <tr className="border-b border-slate-200 bg-white">
+                    <th scope="col" className="px-4 py-3 text-center text-xs font-semibold text-amber-800">
+                      Gold
+                    </th>
+                    <th scope="col" className="px-4 py-3 text-center text-xs font-semibold text-slate-600">
+                      Silver
+                    </th>
+                    <th scope="col" className="px-4 py-3 text-center text-xs font-semibold text-orange-800">
+                      Bronze
+                    </th>
+                    <th scope="col" className="px-4 py-3 text-center text-xs font-semibold text-slate-600">
+                      Participation
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {pointsTable.map((item, index) => (
+                    <tr
+                      key={item.type}
+                      className="transition-colors hover:bg-slate-50"
+                    >
+                      <th
+                        scope="row"
+                        className="whitespace-nowrap px-5 py-4 font-semibold text-slate-900"
+                      >
+                        <span className="mr-3 font-mono text-xs font-medium text-slate-400">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+                        {item.type}
+                      </th>
+                      <td className="px-4 py-3 text-center">
+                        <span className="inline-flex min-w-12 justify-center rounded-md bg-amber-50 px-3 py-1.5 font-bold tabular-nums text-amber-800">
+                          {item.gold}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-center">
+                        <span className="inline-flex min-w-12 justify-center rounded-md bg-slate-100 px-3 py-1.5 font-bold tabular-nums text-slate-700">
+                          {item.silver}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-center">
+                        <span className="inline-flex min-w-12 justify-center rounded-md bg-orange-50 px-3 py-1.5 font-bold tabular-nums text-orange-800">
+                          {item.bronze}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-center">
+                        <span className="inline-flex min-w-12 justify-center rounded-md bg-slate-50 px-3 py-1.5 font-semibold tabular-nums text-slate-700">
+                          {item.participation}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
     </div>
   );
 }
