@@ -75,37 +75,40 @@ export async function GET(req: NextRequest) {
       prisma.tournamententry.count(),
 
       // Active memberships
-      prisma.user.count({
+      prisma.boxer.count({
         where: {
-          role: {
-            in: ["boxer", "coach", "academy", "referee_judge"],
-          },
-          registrationStatus: "ACTIVE",
-          membershipExpiry: {
-            gte: now,
+          user: {
+            is: {
+              registrationStatus: "ACTIVE",
+              membershipExpiry: {
+                gte: now,
+              },
+            },
           },
         },
       }),
 
       // Expired memberships
-      prisma.user.count({
+      prisma.boxer.count({
         where: {
-          role: {
-            in: ["boxer", "coach", "academy", "referee_judge"],
-          },
-          membershipExpiry: {
-            lt: now,
+          user: {
+            is: {
+              membershipExpiry: {
+                lt: now,
+              },
+            },
           },
         },
       }),
 
       // Users still waiting for payment
-      prisma.user.count({
+      prisma.boxer.count({
         where: {
-          role: {
-            in: ["boxer", "coach", "academy", "referee_judge"],
+          user: {
+            is: {
+              registrationStatus: "PAYMENT_PENDING",
+            },
           },
-          registrationStatus: "PAYMENT_PENDING",
         },
       }),
 
@@ -158,7 +161,7 @@ export async function GET(req: NextRequest) {
         orderBy: {
           createdAt: "desc",
         },
-        take: 8,
+        take: 5,
         select: {
           id: true,
           email: true,

@@ -158,60 +158,60 @@ export default function Hero() {
         className="mba-red-streak mba-red-streak-two"
       />
 
-      <div className="mba-hero-inner relative mx-auto grid w-full max-w-[1900px] grid-cols-1 items-start gap-8 px-5 pb-12 pt-9 sm:px-8 md:min-h-[calc(100svh-80px)] md:px-8 md:pb-9 md:pt-8 lg:grid-cols-[1.05fr_0.95fr] lg:px-10 xl:px-10 xl:pt-12 2xl:px-10">
+      <div className="mba-hero-inner relative mx-auto grid w-full max-w-[1920px] grid-cols-1 items-start gap-8 px-5 pb-12 pt-9 sm:px-8 md:min-h-[calc(100svh-80px)] md:px-8 md:pb-9 md:pt-8 lg:grid-cols-[1.05fr_0.95fr] lg:px-10 xl:px-10 xl:pt-12 2xl:px-10">
         {/* LEFT CONTENT */}
-        <div className="mba-hero-copy relative z-10 w-full mt-12 max-w-[650px]">
-          <div className="mb-5 flex flex-wrap items-center gap-2 text-[12px] font-extrabold uppercase tracking-[0.14em] text-[#101820] sm:text-[13px]">
-            <span className="mr-1 h-[3px] w-7 bg-[#f50919]" />
-            North Bombay District Amateur Boxing Association (NBDABA)
-
-            <span className="border-l border-slate-400 pl-2 text-slate-500">
-              EST. 1985
-            </span>
+        <div className="mba-hero-copy relative z-10 mt-6 w-full max-w-[680px] lg:mt-12">
+          <div className="mb-6 flex items-start gap-3">
+            <span className="mt-1 h-10 w-1 shrink-0 rounded-full bg-red-700" />
+            <div>
+              <p className="text-sm font-semibold leading-5 text-slate-900">
+                North Bombay District Amateur Boxing Association
+              </p>
+              <p className="mt-1 text-xs font-medium text-slate-600">
+                NBDABA <span className="px-1 text-slate-400">·</span> Established
+                1985
+              </p>
+            </div>
           </div>
 
-          <h1 className="mba-heading text-[clamp(48px,7vw,76px)] font-black uppercase leading-[0.88] tracking-[-0.065em] text-[#071016]">
-            WHERE
-            <br />
-            <span className="text-[#f50919]">CHAMPIONS</span>
-            <br />
-            ARE BUILT<span className="text-[#f50919]">.</span>
+          <h1 className="text-[clamp(44px,5vw,70px)] font-bold leading-[1.02] tracking-[-0.045em] text-slate-950">
+            <span className="block">
+              Where <span className="text-red-700">champions</span>
+            </span>
+            <span className="block">are built.</span>
           </h1>
 
-          <p className="mt-5 max-w-[520px] text-[14px] font-medium leading-[1.7] text-[#253140] sm:text-[15px] lg:text-[16px]">
-            North Bombay District Amateur Boxing Association (NBDABA) is dedicated to developing boxers,
-            promoting the sport, and building a stronger boxing community
-            across Mumbai.
+          <p className="mt-5 max-w-[580px] text-[15px] leading-7 text-slate-700 sm:text-base">
+            NBDABA develops boxers, supports coaches and academies, and creates
+            opportunities to compete across Mumbai.
           </p>
 
-          <div className="mt-5 flex flex-wrap gap-3">
+          <div className="mt-7 flex flex-wrap gap-3">
             <Link
               href="/register"
-              className="inline-flex min-h-[46px] items-center justify-center gap-3 rounded-full bg-[#f50919] px-6 py-3 text-[11px] font-extrabold text-white shadow-lg shadow-red-600/15 transition duration-200 hover:-translate-y-0.5 hover:bg-[#c90010] sm:text-[12px]"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-red-700 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-red-800"
             >
-              JOIN THE ASSOCIATION
+              Join the association
               <ArrowRight size={17} />
             </Link>
 
             <Link
               href="/events"
-              className="inline-flex min-h-[46px] items-center justify-center gap-3 rounded-full border border-[#aeb9c6] bg-white/85 px-6 py-3 text-[11px] font-extrabold text-[#101820] backdrop-blur-sm transition duration-200 hover:-translate-y-0.5 hover:border-red-500 sm:text-[12px]"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-slate-300 bg-white/90 px-5 py-3 text-sm font-semibold text-slate-800 transition-colors hover:border-slate-400 hover:bg-white"
             >
-              VIEW TOURNAMENTS
-              <Trophy size={17} className="text-[#f50919]" />
+              View tournaments
+              <Trophy size={16} className="text-red-700" />
             </Link>
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center gap-4 text-[12px] font-extrabold uppercase tracking-[0.11em] text-slate-700 sm:text-[13px]">
-            <span className="flex items-center gap-2">
-              <MapPin size={16} className="text-[#f50919]" />
-              Official Boxing Body
+          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-slate-300/70 pt-4 text-sm text-slate-700">
+            <span className="inline-flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-red-700" />
+              Official boxing body
             </span>
 
-            <span className="hidden h-4 w-px bg-slate-400 sm:block" />
-
-            <span className="flex items-center gap-2">
-              <MapPin size={16} className="text-[#f50919]" />
+            <span className="inline-flex items-center gap-2">
+              <MapPin size={15} className="text-red-700" />
               Mumbai, India
             </span>
           </div>

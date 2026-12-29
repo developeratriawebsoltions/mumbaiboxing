@@ -8,9 +8,6 @@ import {
   Building2,
   Trophy,
   FileText,
-  CreditCard,
-  Award,
-  ClipboardList,
   ClipboardPenLine,
   ArrowRight,
   CheckCircle2,
@@ -282,41 +279,49 @@ function AdminDashboardContent() {
   }
 
   return (
-    <div className="max-w-[1500px] mx-auto space-y-7 text-slate-900">
+    <div className="mx-auto max-w-[1500px] space-y-8 text-slate-900">
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+      <header className="flex flex-col gap-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-7">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center rounded-full bg-red-50 border border-red-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-red-600">
-              Admin Portal
-            </span>
-          </div>
-
-          <h1 className="mt-3 text-3xl sm:text-[38px] font-extrabold tracking-tight text-[#0b1729]">
-            Admin Dashboard
+          <span className="inline-flex items-center rounded-full border border-red-100 bg-red-50 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-red-600">
+            Admin workspace
+          </span>
+          <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+            Association overview
           </h1>
-
-          <p className="mt-1 text-sm sm:text-base text-slate-500">
-            North Bombay District Amateur Boxing Association (NBDABA) management overview
+          <p className="mt-1.5 max-w-2xl text-sm text-slate-500 sm:text-base">
+            Track members, review requests and manage boxing operations from one place.
           </p>
         </div>
 
         <button
-        onClick={() => {
-          setLoading(true);
-          setError("");
-          loadDashboard();
-        }}
-          className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50"
+          type="button"
+          onClick={() => {
+            setLoading(true);
+            setError("");
+            loadDashboard();
+          }}
+          className="inline-flex h-11 items-center justify-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 sm:self-center"
         >
-          <RefreshCw className="w-4 h-4" />
-          Refresh
+          <RefreshCw className="h-4 w-4" />
+          Refresh data
         </button>
-      </div>
+      </header>
 
-      {/* Main Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+      {/* Association snapshot */}
+      <section aria-labelledby="admin-snapshot-title" className="space-y-4">
+        <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h2 id="admin-snapshot-title" className="text-lg font-bold text-slate-950">
+              Association snapshot
+            </h2>
+            <p className="mt-1 text-sm text-slate-500">
+              Select a metric to open its records.
+            </p>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
         {statCards.map((item) => {
           const Icon = item.icon;
 
@@ -324,45 +329,55 @@ function AdminDashboardContent() {
             <Link
               key={item.key}
               href={item.href}
-              className="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all"
+              className="group rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-red-200 hover:shadow-md sm:p-5"
             >
-              <div className="flex items-start justify-between">
-                <div className="w-12 h-12 rounded-xl bg-red-50 flex items-center justify-center">
-                  <Icon className="w-6 h-6 text-red-600" />
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-50 text-red-600 sm:h-11 sm:w-11">
+                  <Icon className="h-5 w-5" />
                 </div>
 
-                <ArrowRight className="w-5 h-5 text-slate-300 group-hover:text-red-600 transition" />
+                <ArrowRight className="h-4 w-4 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-red-600" />
               </div>
 
-              <p className="mt-5 text-sm font-medium text-slate-500">
+              <p className="mt-4 text-xs font-semibold text-slate-500 sm:text-sm">
                 {item.title}
               </p>
 
-              <p className="mt-1 text-3xl font-extrabold text-slate-900">
+              <p className="mt-1 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">
                 {data.stats[item.key]}
               </p>
             </Link>
           );
         })}
-      </div>
+        </div>
+      </section>
 
       {/* Membership + Payments */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+      <section aria-labelledby="admin-finance-title" className="space-y-4">
+        <div>
+          <h2 id="admin-finance-title" className="text-lg font-bold text-slate-950">
+            Membership & finance
+          </h2>
+          <p className="mt-1 text-sm text-slate-500">
+            Review boxer membership status and association payment activity.
+          </p>
+        </div>
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
 
         {/* Membership */}
         <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="p-6 border-b border-slate-100">
             <h2 className="text-lg font-bold text-slate-900">
-              Membership Overview
+              Boxer Membership Overview
             </h2>
 
             <p className="text-sm text-slate-500 mt-1">
-              Current member registration status
+              Boxer membership status. Select a count to view matching boxers.
             </p>
           </div>
 
-          <div className="grid grid-cols-3 divide-x divide-slate-100">
-            <Link href="/dashboard/admin/boxers?membership=active" className="p-6 hover:bg-emerald-50/50 transition group">
+          <div className="grid grid-cols-1 divide-y divide-slate-100 md:grid-cols-3 md:divide-x md:divide-y-0">
+            <Link href="/dashboard/admin/boxers?membership=active" className="group p-4 transition hover:bg-emerald-50/50 sm:p-6">
               <div className="flex items-center gap-2 text-emerald-600">
                 <CheckCircle2 className="w-5 h-5" />
                 <span className="text-xs font-bold uppercase tracking-wide">
@@ -375,7 +390,7 @@ function AdminDashboardContent() {
               </p>
             </Link>
 
-            <Link href="/dashboard/admin/boxers?membership=expired" className="p-6 hover:bg-red-50/50 transition group">
+            <Link href="/dashboard/admin/boxers?membership=expired" className="group p-4 transition hover:bg-red-50/50 sm:p-6">
               <div className="flex items-center gap-2 text-red-600">
                 <AlertCircle className="w-5 h-5" />
                 <span className="text-xs font-bold uppercase tracking-wide">
@@ -388,11 +403,11 @@ function AdminDashboardContent() {
               </p>
             </Link>
 
-            <Link href="/dashboard/admin/boxers?membership=pending" className="p-6 hover:bg-amber-50/50 transition group">
+            <Link href="/dashboard/admin/boxers?membership=pending" className="group p-4 transition hover:bg-amber-50/50 sm:p-6">
               <div className="flex items-center gap-2 text-amber-600">
                 <Clock3 className="w-5 h-5" />
                 <span className="text-xs font-bold uppercase tracking-wide">
-                  Pending
+                  Payment pending
                 </span>
               </div>
 
@@ -432,8 +447,8 @@ function AdminDashboardContent() {
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-3 mt-6">
-              <div className="rounded-xl bg-emerald-50 p-4">
+            <div className="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
+              <div className="rounded-xl bg-emerald-50 p-3 sm:p-4">
                 <p className="text-xs text-emerald-700 font-semibold">
                   Paid
                 </p>
@@ -443,7 +458,7 @@ function AdminDashboardContent() {
                 </p>
               </div>
 
-              <div className="rounded-xl bg-amber-50 p-4">
+              <div className="rounded-xl bg-amber-50 p-3 sm:p-4">
                 <p className="text-xs text-amber-700 font-semibold">
                   Pending
                 </p>
@@ -453,7 +468,7 @@ function AdminDashboardContent() {
                 </p>
               </div>
 
-              <div className="rounded-xl bg-red-50 p-4">
+              <div className="rounded-xl bg-red-50 p-3 sm:p-4">
                 <p className="text-xs text-red-700 font-semibold">
                   Failed
                 </p>
@@ -466,93 +481,78 @@ function AdminDashboardContent() {
           </div>
         </div>
       </div>
+      </section>
 
-      {/* Quick Management */}
-      <div>
-        <div className="flex items-end justify-between mb-4">
-          <div>
-            <h2 className="text-xl font-bold text-slate-900">
-              Management
-            </h2>
-
-            <p className="text-sm text-slate-500 mt-1">
-              Quickly access association records
-            </p>
-          </div>
+      {/* Review queue */}
+      <section aria-labelledby="admin-actions-title" className="space-y-4">
+        <div>
+          <h2 id="admin-actions-title" className="text-lg font-bold text-slate-950">
+            Review queue
+          </h2>
+          <p className="mt-1 text-sm text-slate-500">
+            Jump straight to records that may need attention.
+          </p>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-7 gap-4">
-
-          <ManagementLink
-            href="/dashboard/admin/boxers"
-            icon={Users}
-            label="Boxers"
-            count={data.stats.totalBoxers}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <DashboardActionCard
+            href="/dashboard/admin/boxers?membership=pending"
+            icon={Clock3}
+            label="Awaiting boxer payment"
+            description="Review boxer registrations awaiting payment."
+            count={data.memberships.paymentPending}
+            countLabel="boxers"
           />
-
-          <ManagementLink
+          <DashboardActionCard
             href="/dashboard/admin/profile-changes"
             icon={ClipboardPenLine}
-            label="Profile Changes"
+            label="Profile approvals"
+            description="Review requested member profile updates."
             count={data.stats.pendingProfileChanges}
-            subtitle="pending approval"
+            countLabel="requests"
           />
-
-          <ManagementLink
-            href="/dashboard/admin/coaches"
-            icon={UserRound}
-            label="Coaches"
-            count={data.stats.totalCoaches}
-          />
-
-          <ManagementLink
-            href="/dashboard/admin/academies"
-            icon={Building2}
-            label="Academies"
-            count={data.stats.totalAcademies}
-          />
-
-          <ManagementLink
-            href="/dashboard/admin/tournaments"
-            icon={Trophy}
-            label="Tournaments"
-            count={data.stats.totalTournaments}
-          />
-
-          <ManagementLink
+          <DashboardActionCard
             href="/dashboard/documents"
             icon={FileText}
-            label="Documents"
+            label="Document review"
+            description="Open documents waiting for admin review."
             count={data.pendingDocuments}
-            subtitle="pending"
+            countLabel="documents"
           />
-
-          <ManagementLink
-            href="/dashboard/admin/tournaments"
-            icon={CreditCard}
-            label="Payments"
-            count={data.payments.paid}
-            subtitle="paid"
+          <DashboardActionCard
+            href="#offline-payments"
+            icon={IndianRupee}
+            label="Offline cash requests"
+            description="Confirm or reject cash payment requests."
+            countLabel="jump to approvals"
           />
-
         </div>
+      </section>
+
+      <div id="offline-payments" className="scroll-mt-6">
+        <PendingCashPayments compact />
       </div>
 
-      <PendingCashPayments />
-
       {/* Recent Registrations */}
-      <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+      <section aria-labelledby="recent-registrations-title" className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
 
-        <div className="p-6 border-b border-slate-100 flex items-center justify-between">
+        <div className="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <div>
-            <h2 className="text-lg font-bold text-slate-900">
+            <h2 id="recent-registrations-title" className="text-lg font-bold text-slate-900">
               Recent Registrations
             </h2>
 
             <p className="text-sm text-slate-500 mt-1">
-              Latest boxer, coach and academy accounts
+              Latest member accounts across the association
             </p>
           </div>
+          <Link
+            href="/dashboard/admin/registrations"
+            className="inline-flex items-center gap-1 self-start text-sm font-semibold text-red-600 transition hover:text-red-700 sm:self-auto"
+          >
+            View all
+            <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
 
         <div className="overflow-x-auto">
@@ -641,10 +641,19 @@ function AdminDashboardContent() {
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
 
-      {/* Bottom two columns */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+      {/* Schedule and activity */}
+      <section aria-labelledby="admin-activity-title" className="space-y-4">
+        <div>
+          <h2 id="admin-activity-title" className="text-lg font-bold text-slate-950">
+            Schedule & activity
+          </h2>
+          <p className="mt-1 text-sm text-slate-500">
+            Keep up with upcoming tournaments and the latest payments.
+          </p>
+        </div>
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-2">
 
         {/* Tournaments */}
         <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
@@ -669,7 +678,7 @@ function AdminDashboardContent() {
           </div>
 
           <div className="divide-y divide-slate-100">
-            {data.upcomingTournaments.map((tournament) => (
+            {data.upcomingTournaments.slice(0, 4).map((tournament) => (
               <Link
                 key={tournament.id}
                 href={`/dashboard/admin/tournaments/${encodeURIComponent(tournamentSlug(tournament.name))}`}
@@ -726,10 +735,17 @@ function AdminDashboardContent() {
                 Latest payment activity
               </p>
             </div>
+            <Link
+              href="/dashboard/payment"
+              className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-red-600 transition hover:text-red-700"
+            >
+              View all
+              <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
 
           <div className="divide-y divide-slate-100">
-            {data.recentPayments.map((payment) => {
+            {data.recentPayments.slice(0, 4).map((payment) => {
 
               const person =
                 payment.boxer?.name ||
@@ -778,98 +794,51 @@ function AdminDashboardContent() {
           </div>
         </div>
       </div>
-
-      {/* System Summary */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-
-        <SummaryCard
-          icon={FileText}
-          label="Documents"
-          value={data.stats.totalDocuments}
-        />
-
-        <SummaryCard
-          icon={Award}
-          label="Certificates"
-          value={data.stats.totalCertificates}
-        />
-
-        <SummaryCard
-          icon={ClipboardList}
-          label="Tournament Entries"
-          value={data.stats.totalTournamentEntries}
-        />
-
-        <SummaryCard
-          icon={Clock3}
-          label="Pending Documents"
-          value={data.pendingDocuments}
-        />
-
-      </div>
+      </section>
 
     </div>
   );
 }
 
-function ManagementLink({
+function DashboardActionCard({
   href,
   icon: Icon,
   label,
+  description,
   count,
-  subtitle,
+  countLabel,
 }: {
   href: string;
   icon: React.ElementType;
   label: string;
-  count: number;
-  subtitle?: string;
+  description: string;
+  count?: number;
+  countLabel: string;
 }) {
   return (
     <Link
       href={href}
-      className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm hover:border-red-200 hover:shadow-md transition"
+      className="group flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-red-200 hover:shadow-md"
     >
-      <Icon className="w-5 h-5 text-red-600" />
-
-      <p className="mt-3 text-sm font-semibold text-slate-700">
-        {label}
-      </p>
-
-      <p className="mt-1 text-2xl font-extrabold text-slate-900">
-        {count}
-      </p>
-
-      {subtitle && (
-        <p className="text-[11px] text-slate-400 mt-0.5">
-          {subtitle}
-        </p>
-      )}
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600">
+        <Icon className="h-5 w-5" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center justify-between gap-2">
+          <span className="text-sm font-bold text-slate-900">{label}</span>
+          {count !== undefined && (
+            <span className="text-lg font-extrabold text-slate-950">{count}</span>
+          )}
+        </span>
+        <span className="mt-1 block text-xs leading-5 text-slate-500">
+          {description}
+        </span>
+        <span className="mt-2 flex items-center justify-between">
+          <span className="text-[11px] font-semibold text-slate-400">{countLabel}</span>
+          <ArrowRight className="h-4 w-4 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-red-600" />
+        </span>
+      </span>
     </Link>
-  );
-}
-
-function SummaryCard({
-  icon: Icon,
-  label,
-  value,
-}: {
-  icon: React.ElementType;
-  label: string;
-  value: number;
-}) {
-  return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-      <Icon className="w-5 h-5 text-slate-400" />
-
-      <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-slate-400">
-        {label}
-      </p>
-
-      <p className="mt-1 text-2xl font-extrabold text-slate-900">
-        {value}
-      </p>
-    </div>
   );
 }
 

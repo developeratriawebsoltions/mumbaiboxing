@@ -146,27 +146,26 @@ export default function HomeHighlights() {
   return (
     <section
       aria-labelledby="home-upcoming-tournaments"
-      className="relative z-20 bg-white pb-16 pt-10 sm:pt-12"
+      className="bg-[#f7f8fa] py-12 sm:py-14"
     >
-      <div className="mx-auto max-w-[1900px] px-5 sm:px-8 lg:px-10 xl:px-12">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div className="mx-auto max-w-[1920px] px-5 sm:px-8 lg:px-12">
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-5">
           <div>
-            <p className="mb-2 flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.16em] text-red-600">
-              <span className="h-[2px] w-6 bg-red-600" />
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-red-700">
               North Bombay District Amateur Boxing Association (NBDABA)
             </p>
             <h2
               id="home-upcoming-tournaments"
-              className="text-3xl font-black tracking-tight text-[#071015] sm:text-4xl"
+              className="mt-2 text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl"
             >
-              Upcoming Tournaments
+              Upcoming tournaments
             </h2>
           </div>
           <Link
             href="/events"
-            className="inline-flex items-center gap-2 text-sm font-bold text-red-600 transition hover:text-red-700"
+            className="inline-flex min-h-10 items-center gap-2 rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 transition-colors hover:border-slate-400 hover:bg-slate-50"
           >
-            View all tournaments
+            All tournaments
             <ArrowRight size={16} />
           </Link>
         </div>
@@ -180,25 +179,25 @@ export default function HomeHighlights() {
             {[0, 1].map((item) => (
               <div
                 key={item}
-                className="h-[230px] animate-pulse rounded-2xl bg-slate-100"
+                className="min-h-[280px] animate-pulse rounded-xl border border-slate-200 bg-white"
               />
             ))}
           </div>
         ) : eventsError ? (
           <div
             role="status"
-            className="rounded-2xl border border-slate-200 p-8 text-center"
+            className="rounded-xl border border-slate-200 bg-white px-5 py-10 text-center sm:py-12"
           >
-            <h2 className="font-bold text-slate-900">
+            <h3 className="text-lg font-semibold text-slate-900">
               Unable to load tournaments
-            </h2>
+            </h3>
             <p className="mt-2 text-sm text-slate-600">
               Tournament information is temporarily unavailable.
             </p>
             <button
               type="button"
               onClick={() => setRetryCount((count) => count + 1)}
-              className="mt-4 rounded-full bg-red-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-red-700"
+              className="mt-5 min-h-10 rounded-md bg-red-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-red-800"
             >
               Try Again
             </button>
@@ -206,19 +205,19 @@ export default function HomeHighlights() {
         ) : events.length === 0 ? (
           <div
             role="status"
-            className="rounded-2xl border border-slate-200 p-8 text-center"
+            className="rounded-xl border border-slate-200 bg-white px-5 py-10 text-center sm:py-12"
           >
-            <h2 className="font-bold text-slate-900">
+            <h3 className="text-lg font-semibold text-slate-900">
               No tournaments announced
-            </h2>
+            </h3>
             <p className="mt-2 text-sm text-slate-600">
               Featured and upcoming events will appear here when available.
             </p>
             <Link
               href="/events"
-              className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-red-600 hover:text-red-700"
+              className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50"
             >
-              Browse all events
+              All tournaments
               <ArrowRight size={15} />
             </Link>
           </div>
@@ -227,15 +226,11 @@ export default function HomeHighlights() {
             {events.map((event, index) => (
               <article
                 key={event.id}
-                className="relative min-h-[230px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+                className="grid min-h-[280px] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-shadow duration-200 hover:shadow-md md:grid-cols-[minmax(210px,0.85fr)_minmax(0,1.15fr)]"
               >
                 <div
                   aria-hidden="true"
-                  className={`absolute inset-y-0 right-0 w-[58%] bg-cover ${
-                    index === 0
-                      ? "bg-[position:76%_center]"
-                      : "bg-[position:70%_center]"
-                  }`}
+                  className="min-h-[200px] border-b border-slate-200 bg-cover md:min-h-full md:border-b-0 md:border-r"
                   style={{
                     backgroundImage: `url('${
                       event.imageUrl ||
@@ -243,64 +238,51 @@ export default function HomeHighlights() {
                         ? "/home/hero-bg-desktop.png"
                         : "/hero.png")
                     }')`,
+                    backgroundPosition:
+                      index === 0 ? "76% center" : "70% center",
+                    backgroundColor: "#e9edf2",
                   }}
                 />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-white"
-                  style={{
-                    clipPath: "polygon(0 0, 62% 0, 45% 100%, 0 100%)",
-                  }}
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-y-0 left-[48%] w-[12%] bg-red-600/80"
-                  style={{
-                    clipPath: "polygon(85% 0, 100% 0, 15% 100%, 0 100%)",
-                  }}
-                />
-
-                <div className="relative z-10 flex min-h-[230px] w-[70%] flex-col items-start p-4 sm:w-[65%] sm:p-6">
-                  <div className="mb-2 flex items-center gap-2 text-[9px] font-black uppercase tracking-[0.1em] text-red-600">
-                    <span className="h-[2px] w-6 bg-red-600" />
+                <div className="flex min-w-0 flex-col p-5 sm:p-6">
+                  <div className="mb-3 inline-flex w-fit items-center rounded-full bg-red-50 px-3 py-1 text-[11px] font-semibold text-red-700">
                     {eventLabel(event)}
                   </div>
 
-                  <h2 className="max-w-[320px] text-[clamp(17px,2vw,25px)] font-black leading-[1.05] tracking-tight text-[#071015]">
+                  <h3 className="text-lg font-semibold leading-6 text-slate-950 sm:text-xl">
                     {event.name}
-                  </h2>
+                  </h3>
 
-                  <div className="mt-3 space-y-2 text-[11px] text-slate-600 sm:text-xs">
-                    <p className="flex items-start gap-2">
+                  <div className="mt-4 space-y-3 text-sm text-slate-600">
+                    <p className="flex items-start gap-2.5">
                       <CalendarDays
-                        size={15}
-                        className="shrink-0 text-red-600"
+                        size={16}
+                        className="mt-0.5 shrink-0 text-slate-500"
                       />
                       <span>{formatDateRange(event)}</span>
                     </p>
                     {event.location && (
-                      <p className="flex items-start gap-2">
+                      <p className="flex items-start gap-2.5">
                         <MapPin
-                          size={15}
-                          className="shrink-0 text-red-600"
+                          size={16}
+                          className="mt-0.5 shrink-0 text-slate-500"
                         />
                         <span>{event.location}</span>
                       </p>
                     )}
                     {event.weightClass && (
-                      <p className="flex items-start gap-2">
-                        <Users size={15} className="shrink-0 text-red-600" />
+                      <p className="flex items-start gap-2.5">
+                        <Users size={16} className="mt-0.5 shrink-0 text-slate-500" />
                         <span>{event.weightClass}</span>
                       </p>
                     )}
                   </div>
 
-                  <div className="mt-auto flex flex-wrap items-center gap-2 pt-3">
+                  <div className="-mx-5 -mb-5 mt-auto flex flex-wrap items-center gap-2 border-t border-slate-100 bg-slate-50/70 px-5 py-4 sm:-mx-6 sm:-mb-6 sm:px-6">
                     <Link
                       href={tournamentUrl(event)}
-                      className="inline-flex items-center gap-3 rounded-full bg-red-600 px-5 py-2.5 text-[10px] font-extrabold text-white transition hover:bg-red-700"
+                      className="inline-flex min-h-10 items-center gap-2 rounded-md bg-red-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-red-800"
                     >
-                      VIEW DETAILS
+                      View details
                       <ArrowRight size={15} />
                     </Link>
                     <TournamentShareButton tournament={event} />

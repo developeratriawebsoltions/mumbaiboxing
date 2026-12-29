@@ -1,237 +1,232 @@
+"use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
   ArrowRight,
   CalendarDays,
-  MapPin,
+  ExternalLink,
   Newspaper,
+  X,
 } from "lucide-react";
-
-import { news } from "@/data/news";
+import { news, type NewsItem } from "@/data/news";
 
 export default function News() {
+  const [selectedNews, setSelectedNews] = useState<NewsItem | null>(null);
   const latestNews = [...news]
     .sort(
       (a, b) =>
-        new Date(b.date).getTime() -
-        new Date(a.date).getTime()
+        new Date(b.date).getTime() - new Date(a.date).getTime()
     )
     .slice(0, 3);
 
+  useEffect(() => {
+    if (!selectedNews) return;
+
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setSelectedNews(null);
+    }
+
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [selectedNews]);
+
   return (
-    <section
-      id="news"
-      className="relative w-full overflow-hidden border-t border-slate-100 bg-white"
-    >
-      <div className="mx-auto max-w-[1900px] px-5 py-16 sm:px-8 lg:px-12 lg:py-20">
-
-        {/* SECTION HEADER */}
-        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <div className="max-w-[760px]">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-red-50 px-4 py-2">
-              <span className="h-2 w-2 rounded-full bg-[#f50919]" />
-              <span className="text-[10px] font-extrabold uppercase tracking-[0.17em] text-[#f50919]">
-                Latest Updates
-              </span>
-            </div>
-
-            <h2 className="text-[clamp(34px,4vw,56px)] font-black leading-[1.08] tracking-[-0.055em] text-[#080e19]">
-              News &{" "}
-              <span className="text-[#f50919]">
-                Announcements
-              </span>
+    <>
+      <section id="news" className="border-t border-slate-200 bg-[#f7f8fa]">
+        <div className="mx-auto max-w-[1920px] px-5 py-14 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
+        <div className="flex flex-col gap-5 border-b border-slate-200 pb-6 sm:flex-row sm:items-end sm:justify-between">
+          <div className="max-w-2xl">
+            <p className="text-sm font-semibold text-red-600">
+              From the association
+            </p>
+            <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
+              News & announcements
             </h2>
-
-            <p className="mt-4 max-w-[650px] text-sm leading-7 text-slate-500 sm:text-base">
-              Stay updated with the latest announcements,
-              activities and developments from the Mumbai
-              Boxing Association.
+            <p className="mt-3 text-sm leading-6 text-slate-600 sm:text-base">
+              Updates on local boxing, events and association activities.
             </p>
           </div>
 
           <Link
             href="/news"
-            className="group inline-flex shrink-0 items-center gap-2 text-sm font-bold !text-[#f50919]"
+            className="inline-flex items-center gap-2 self-start text-sm font-semibold text-slate-800 transition hover:text-red-600 sm:self-auto"
           >
-            View All News
-            <ArrowRight
-              size={18}
-              className="transition-transform group-hover:translate-x-1"
-            />
+            All news
+            <ArrowRight size={16} />
           </Link>
         </div>
 
-        {/* NEWS CARDS */}
         {latestNews.length > 0 ? (
-          <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {latestNews.map((item) => (
-              <article
-                key={item.id}
-                className="group flex h-full flex-col overflow-hidden rounded-[18px] border border-[#e8edf3] bg-white shadow-[0_12px_35px_rgba(15,23,42,0.06)] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_20px_45px_rgba(15,23,42,0.12)]"
-              >
-                {/* CARD IMAGE */}
-                {item.externalUrl ? (
-                  <a
-                    href={item.externalUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Open ${item.title}`}
-                    className="relative block h-[210px] overflow-hidden bg-[#eef1f5] sm:h-[225px]"
-                  >
-                    <Image
-                      src={item.imageUrl ?? "/home/hero-bg-desktop.png"}
-                      alt={item.title}
-                      fill
-                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      className="object-cover object-[70%_center] transition-transform duration-500 group-hover:scale-105"
-                    />
+          <div className="mt-7 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {latestNews.map((item) => {
+              const articleHref = item.externalUrl || "/news";
+              const articleLinkProps = item.externalUrl
+                ? { target: "_blank", rel: "noopener noreferrer" }
+                : {};
+              const readLabel = item.externalUrl
+                ? "Read source"
+                : "Read article";
 
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
-
-                    <span className="absolute bottom-4 left-5 z-10 rounded-full bg-[#f50919] px-3.5 py-2 text-[10px] font-extrabold uppercase tracking-wide text-white">
-                      {item.category}
-                    </span>
-
-                    <div className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-slate-600 shadow-sm">
-                      <Newspaper size={18} />
-                    </div>
-                  </a>
-                ) : (
-                  <Link
-                    href="/news"
-                    aria-label={`Read ${item.title}`}
-                    className="relative block h-[210px] overflow-hidden bg-[#eef1f5] sm:h-[225px]"
-                  >
-                  <Image
-                    src={item.imageUrl ?? "/home/hero-bg-desktop.png"}
-                    alt={item.title}
-                    fill
-                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    className="object-cover object-[70%_center] transition-transform duration-500 group-hover:scale-105"
-                  />
-
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
-
-                  <span className="absolute bottom-4 left-5 z-10 rounded-full bg-[#f50919] px-3.5 py-2 text-[10px] font-extrabold uppercase tracking-wide text-white">
-                    {item.category}
-                  </span>
-
-                  <div className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-slate-600 shadow-sm">
-                    <Newspaper size={18} />
-                  </div>
-                  </Link>
-                )}
-
-                {/* CARD CONTENT */}
-                <div className="flex flex-1 flex-col p-6">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
-                    <CalendarDays
-                      size={16}
-                      className="text-[#f50919]"
-                    />
-                    <span>{formatDate(item.date)}</span>
-                  </div>
-
-                  <h3 className="mt-4 line-clamp-2 text-[19px] font-black leading-[1.3] tracking-tight text-[#0a1020] transition-colors group-hover:text-[#f50919]">
-                    {item.title}
-                  </h3>
-
-                  <p className="mt-3 line-clamp-3 flex-1 text-sm leading-[1.75] text-[#66758a]">
-                    {item.summary}
-                  </p>
-
-                  <div className="mt-5 flex items-center gap-2 border-t border-slate-200 pt-4 text-xs text-slate-500">
-                    <MapPin
-                      size={16}
-                      className="shrink-0 text-[#f50919]"
-                    />
-                    <span className="truncate">
-                      {item.location}
-                    </span>
-                  </div>
-
-                  {item.externalUrl ? (
-                    <a
-                      href={item.externalUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group/link mt-5 inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide !text-[#f50919]"
+              return (
+                <article
+                  key={item.id}
+                  className="flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition-colors hover:border-slate-300"
+                >
+                  {item.imageUrl ? (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedNews(item)}
+                      aria-label={`View full newspaper clipping: ${item.title}`}
+                      aria-haspopup="dialog"
+                      className="group/image relative block h-[300px] w-full overflow-hidden bg-white text-left sm:h-[340px] lg:h-[380px]"
                     >
-                      Read News
-                      <ArrowRight
-                        size={15}
-                        className="transition-transform group-hover/link:translate-x-1"
+                      <Image
+                        src={item.imageUrl}
+                        alt={item.title}
+                        fill
+                        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        className="object-contain object-center p-3"
                       />
-                    </a>
+                      <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/75 to-transparent px-4 pb-3 pt-8 text-left text-xs font-semibold text-white opacity-0 transition-opacity group-hover/image:opacity-100 group-focus-visible/image:opacity-100">
+                        View full clipping
+                      </span>
+                    </button>
                   ) : (
-                    <Link
-                      href="/news"
-                      className="group/link mt-5 inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide !text-[#f50919]"
-                    >
-                    Read News
-                    <ArrowRight
-                      size={15}
-                      className="transition-transform group-hover/link:translate-x-1"
-                    />
-                    </Link>
+                    <div className="flex aspect-[16/9] items-center justify-center gap-3 bg-slate-100 text-slate-400">
+                      <Newspaper size={23} strokeWidth={1.6} />
+                      <span className="text-sm font-medium">
+                        Association update
+                      </span>
+                    </div>
                   )}
-                </div>
-              </article>
-            ))}
+
+                  <div className="flex flex-1 flex-col p-5 sm:p-6">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+                      <span className="font-semibold text-red-700">
+                        {item.category}
+                      </span>
+                      <span aria-hidden="true" className="text-slate-300">•</span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <CalendarDays size={14} />
+                        <time dateTime={item.date}>{formatDate(item.date)}</time>
+                      </span>
+                    </div>
+
+                    <h3 className="mt-3 text-lg font-bold leading-6 text-slate-900">
+                      <a
+                        href={articleHref}
+                        {...articleLinkProps}
+                        className="transition-colors hover:text-red-700"
+                      >
+                        {item.title}
+                      </a>
+                    </h3>
+
+                    <p className="mt-2 flex-1 text-sm leading-6 text-slate-600">
+                      {item.summary}
+                    </p>
+
+                    <a
+                      href={articleHref}
+                      {...articleLinkProps}
+                      className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-slate-800 transition-colors hover:text-red-600"
+                    >
+                      {readLabel}
+                      <ArrowRight size={15} />
+                    </a>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         ) : (
-          <div className="mt-10 rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-6 py-14 text-center">
-            <Newspaper
-              size={34}
-              className="mx-auto text-slate-400"
-            />
-
-            <h3 className="mt-4 text-lg font-black text-[#0a1020]">
+          <div className="mt-7 rounded-xl border border-slate-200 bg-white px-6 py-12 text-center">
+            <Newspaper size={28} className="mx-auto text-slate-400" />
+            <h3 className="mt-3 font-semibold text-slate-900">
               No news available
             </h3>
-
-            <p className="mt-2 text-sm text-slate-500">
-              News and announcements will appear here.
+            <p className="mt-1 text-sm text-slate-500">
+              Association updates will appear here.
             </p>
           </div>
         )}
-
-        {/* BOTTOM CTA */}
-        {latestNews.length > 0 && (
-          <div className="mt-10 flex justify-center">
-            <Link
-              href="/news"
-              className="group inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-[#f50919] px-9 py-3 text-sm font-extrabold !text-white shadow-[0_10px_25px_rgba(245,9,25,0.18)] transition-all hover:-translate-y-0.5 hover:bg-[#d60013]"
-            >
-              Explore All News
-              <ArrowRight
-                size={17}
-                className="transition-transform group-hover:translate-x-1"
-              />
-            </Link>
-          </div>
-        )}
-
-        {/* BOTTOM DECORATION */}
-        <div className="mt-9 flex items-center justify-center gap-3">
-          <span className="h-px w-10 bg-slate-300" />
-          <span className="h-1.5 w-1.5 rounded-full bg-[#f50919]" />
-          <span className="text-center text-[9px] font-bold uppercase tracking-[0.22em] text-slate-500">
-            Official MBA Updates
-          </span>
-          <span className="h-1.5 w-1.5 rounded-full bg-[#f50919]" />
-          <span className="h-px w-10 bg-slate-300" />
         </div>
-      </div>
-    </section>
+      </section>
+
+      {selectedNews?.imageUrl && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 p-3 backdrop-blur-sm sm:p-6"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setSelectedNews(null);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="news-clipping-title"
+            className="flex max-h-[94dvh] w-full max-w-6xl flex-col overflow-hidden rounded-xl bg-white shadow-2xl"
+          >
+            <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-4 py-3 sm:px-5">
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-red-700">
+                  {selectedNews.category} · {formatDate(selectedNews.date)}
+                </p>
+                <h2
+                  id="news-clipping-title"
+                  className="mt-1 line-clamp-2 text-sm font-bold text-slate-900 sm:text-base"
+                >
+                  {selectedNews.title}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedNews(null)}
+                aria-label="Close newspaper clipping"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-600 transition hover:bg-slate-100"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="relative min-h-[50vh] flex-1 bg-slate-950 sm:min-h-[65vh]">
+              <Image
+                src={selectedNews.imageUrl}
+                alt={selectedNews.title}
+                fill
+                sizes="100vw"
+                className="object-contain p-2 sm:p-4"
+              />
+            </div>
+
+            {selectedNews.externalUrl && (
+              <div className="flex justify-end border-t border-slate-200 px-4 py-3 sm:px-5">
+                <a
+                  href={selectedNews.externalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-700 transition hover:text-red-600"
+                >
+                  Open original source
+                  <ExternalLink size={15} />
+                </a>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 
 function formatDate(date: string) {
+  const parsedDate = new Date(date);
+  if (Number.isNaN(parsedDate.getTime())) return "—";
+
   return new Intl.DateTimeFormat("en-IN", {
     day: "numeric",
     month: "short",
     year: "numeric",
-  }).format(new Date(date));
+  }).format(parsedDate);
 }

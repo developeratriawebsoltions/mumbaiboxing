@@ -14,6 +14,12 @@ import {
   ExternalLink,
   AlertCircle,
   Users,
+  CheckCircle2,
+  ShieldAlert,
+  FileWarning,
+  SlidersHorizontal,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 
 type Doc = {
@@ -62,6 +68,15 @@ const filters: MedicalFilter[] = [
   "Expiring Soon",
   "No Record",
 ];
+
+const membershipFilters: MembershipFilter[] = [
+  "All",
+  "Active",
+  "Expired",
+  "Pending",
+];
+
+const PAGE_SIZE = 10;
 
 function formatDate(value: string | null) {
   if (!value) return "—";
@@ -130,6 +145,22 @@ function isImage(doc: Doc) {
   );
 }
 
+function getMedicalStatus(boxer: Boxer) {
+  if (!boxer.medical) return "No Record";
+
+  if (boxer.medical.expiryDate) {
+    const expiry = new Date(boxer.medical.expiryDate);
+    if (!Number.isNaN(expiry.getTime())) {
+      const remaining = expiry.getTime() - Date.now();
+      if (remaining <= 0) return "Expired";
+      if (remaining <= 30 * 24 * 60 * 60 * 1000) return "Expiring Soon";
+      return "Valid";
+    }
+  }
+
+  return boxer.medical.fitnessStatus || "Valid";
+}
+
 export default function AdminBoxersPage() {
   const role = useRole();
   const searchParams = useSearchParams();
@@ -142,6 +173,7 @@ export default function AdminBoxersPage() {
   const [search, setSearch] = useState("");
   const [filterMedical, setFilterMedical] = useState<MedicalFilter>("All");
   const [filterMembership, setFilterMembership] = useState<MembershipFilter>("All");
+  const [currentPage, setCurrentPage] = useState(1);
 
   const [docsModal, setDocsModal] = useState<{
     name: string;
@@ -215,10 +247,10 @@ export default function AdminBoxersPage() {
     () => ({
       total: boxers.length,
       valid: boxers.filter(
-        (b) => b.medical?.fitnessStatus === "Valid"
+        (b) => getMedicalStatus(b) === "Valid"
       ).length,
       expired: boxers.filter(
-        (b) => b.medical?.fitnessStatus === "Expired"
+        (b) => getMedicalStatus(b) === "Expired"
       ).length,
       noRecord: boxers.filter((b) => !b.medical).length,
     }),
@@ -241,9 +273,7 @@ export default function AdminBoxersPage() {
 
       const matchesMedical =
         filterMedical === "All" ||
-        (filterMedical === "No Record"
-          ? !boxer.medical
-          : boxer.medical?.fitnessStatus === filterMedical);
+        getMedicalStatus(boxer) === filterMedical;
 
       let matchesMembership = true;
       if (filterMembership === "Active") {
@@ -263,6 +293,27 @@ export default function AdminBoxersPage() {
     });
   }, [boxers, search, filterMedical, filterMembership]);
 
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const visiblePage = Math.min(currentPage, totalPages);
+  const firstResult = filtered.length === 0 ? 0 : (visiblePage - 1) * PAGE_SIZE + 1;
+  const lastResult = Math.min(visiblePage * PAGE_SIZE, filtered.length);
+  const paginatedBoxers = filtered.slice(
+    (visiblePage - 1) * PAGE_SIZE,
+    visiblePage * PAGE_SIZE
+  );
+
+  const activeFilterCount =
+    Number(Boolean(search.trim())) +
+    Number(filterMedical !== "All") +
+    Number(filterMembership !== "All");
+
+  const clearFilters = () => {
+    setSearch("");
+    setFilterMedical("All");
+    setFilterMembership("All");
+    setCurrentPage(1);
+  };
+
   const openDocuments = (boxer: Boxer) => {
     setPreview(null);
     setDocsModal({
@@ -278,17 +329,20 @@ export default function AdminBoxersPage() {
 
   return (
     <DashboardLayout role={role || undefined}>
-      <main className="min-h-screen bg-[#f8f9fb] p-4 sm:p-6">
-        <div className="mx-auto max-w-[1600px] space-y-5">
+      <main className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
+        <div className="mx-auto max-w-[1600px] space-y-6">
 
           {/* PAGE HEADER */}
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-7">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">
-                All Boxers
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-red-600">
+                Admin / Athlete management
+              </p>
+              <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
+                Boxer directory
               </h1>
-              <p className="mt-1 text-sm text-gray-500">
-                Manage and review registered boxers
+              <p className="mt-1.5 text-sm text-slate-500">
+                Review boxer profiles, medical clearance and membership status.
               </p>
             </div>
 
@@ -296,7 +350,7 @@ export default function AdminBoxersPage() {
               type="button"
               onClick={() => void loadBoxers(true)}
               disabled={loading || refreshing}
-              className="inline-flex h-10 items-center justify-center gap-2 self-start rounded-lg border border-gray-300 bg-white px-4 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+              className="inline-flex h-10 items-center justify-center gap-2 self-start rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 sm:self-center"
             >
               <RefreshCw
                 size={15}
@@ -310,7 +364,7 @@ export default function AdminBoxersPage() {
           {error && (
             <div
               role="alert"
-              className="flex items-center gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+              className="flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
             >
               <AlertCircle size={18} />
               <span className="flex-1">{error}</span>
@@ -325,114 +379,201 @@ export default function AdminBoxersPage() {
           )}
 
           {/* SUMMARY */}
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+            <h2 className="text-sm font-bold text-slate-900">Roster overview</h2>
+            <p className="text-xs text-slate-500">
+              Counts cover all boxers; filters below only change the directory results.
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
             {[
               {
                 label: "Total Boxers",
                 value: stats.total,
-                color: "text-gray-900",
+                color: "text-slate-950",
+                icon: Users,
+                iconColor: "bg-slate-100 text-slate-600",
               },
               {
                 label: "Medical Valid",
                 value: stats.valid,
-                color: "text-green-700",
+                color: "text-emerald-700",
+                icon: CheckCircle2,
+                iconColor: "bg-emerald-50 text-emerald-600",
               },
               {
                 label: "Medical Expired",
                 value: stats.expired,
                 color: "text-red-600",
+                icon: ShieldAlert,
+                iconColor: "bg-red-50 text-red-600",
               },
               {
                 label: "No Medical Record",
                 value: stats.noRecord,
                 color: "text-amber-700",
+                icon: FileWarning,
+                iconColor: "bg-amber-50 text-amber-600",
               },
             ].map((item) => (
               <div
                 key={item.label}
-                className="rounded-lg border border-gray-200 bg-white p-4 sm:p-5"
+                className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5"
               >
-                <p className="text-xs font-medium text-gray-500 sm:text-sm">
-                  {item.label}
-                </p>
-                <p
-                  className={`mt-2 text-2xl font-bold sm:text-3xl ${item.color}`}
-                >
-                  {loading ? "—" : item.value}
-                </p>
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-semibold text-slate-500 sm:text-sm">
+                      {item.label}
+                    </p>
+                    <p className={`mt-2 text-2xl font-bold tracking-tight sm:text-3xl ${item.color}`}>
+                      {loading ? "—" : item.value}
+                    </p>
+                  </div>
+                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${item.iconColor}`}>
+                    <item.icon size={19} />
+                  </span>
+                </div>
               </div>
             ))}
           </div>
 
-          {/* MAIN TABLE SECTION */}
-          <section className="overflow-hidden rounded-lg border border-gray-200 bg-white">
-
-            {/* TABLE HEADER AND SEARCH */}
-            <div className="border-b border-gray-200 p-4 sm:p-5">
-              <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          {/* FILTERS */}
+          <section
+            aria-labelledby="boxer-filters-title"
+            className="admin-boxer-filters rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5"
+          >
+            <div className="flex flex-col gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-3">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-red-50 text-red-600">
+                  <SlidersHorizontal size={17} />
+                </span>
                 <div>
-                  <h2 className="text-base font-semibold text-gray-900">
-                    Boxer Directory
+                  <h2 id="boxer-filters-title" className="text-sm font-bold text-slate-900">
+                    Filter boxer records
                   </h2>
-                  <p className="mt-1 text-xs text-gray-500">
-                    {loading
-                      ? "Loading records..."
-                      : `${filtered.length} of ${boxers.length} boxers`}
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    Each filter applies to the boxer directory below
                   </p>
                 </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="text-xs font-medium text-slate-500">
+                  {activeFilterCount === 0
+                    ? "No filters applied"
+                    : `${activeFilterCount} filter${activeFilterCount === 1 ? "" : "s"} applied`}
+                </span>
+                {activeFilterCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={clearFilters}
+                    className="text-xs font-semibold text-red-600 transition hover:text-red-700 hover:underline"
+                  >
+                    Clear all
+                  </button>
+                )}
+              </div>
+            </div>
 
-                <div className="relative w-full lg:max-w-sm">
+            <div className="grid gap-4 pt-4 md:grid-cols-2 xl:grid-cols-[1.4fr_1fr_1fr]">
+              <div>
+                <label htmlFor="boxer-search" className="mb-2 block text-xs font-semibold text-slate-600">
+                  Search boxer
+                </label>
+                <div className="relative">
                   <Search
                     size={17}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
                   />
                   <input
+                    id="boxer-search"
                     type="search"
                     value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search name, email, ID or academy"
+                    onChange={(e) => {
+                      setSearch(e.target.value);
+                      setCurrentPage(1);
+                    }}
+                    placeholder="Name, email, boxer ID or academy"
                     aria-label="Search boxers"
-                    className="h-10 w-full rounded-lg border border-gray-300 bg-white pl-10 pr-3 text-sm text-gray-800 outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
+                    className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 pl-10 pr-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-red-400 focus:bg-white focus:ring-4 focus:ring-red-50"
                   />
                 </div>
               </div>
 
-              {/* MEDICAL FILTERS */}
-              <div className="mt-4 flex flex-wrap gap-2">
-                <span className="self-center text-xs font-semibold text-gray-400 mr-1">Medical:</span>
-                {filters.map((filter) => (
-                  <button
-                    type="button"
-                    key={filter}
-                    onClick={() => setFilterMedical(filter)}
-                    className={`rounded-md border px-3 py-2 text-xs font-medium transition ${
-                      filterMedical === filter
-                        ? "border-gray-900 bg-gray-900 text-white"
-                        : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
-                    }`}
-                  >
-                    {filter}
-                  </button>
-                ))}
+              <div>
+                <label htmlFor="membership-filter" className="mb-2 block text-xs font-semibold text-slate-600">
+                  Membership status
+                </label>
+                <select
+                  id="membership-filter"
+                  value={filterMembership}
+                  onChange={(event) => {
+                    const selected = membershipFilters.find(
+                      (filter) => filter === event.currentTarget.value
+                    );
+                    if (selected) {
+                      setFilterMembership(selected);
+                      setCurrentPage(1);
+                    }
+                  }}
+                  className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition focus:border-red-400 focus:ring-4 focus:ring-red-50"
+                >
+                  <option value="All">All membership statuses</option>
+                  <option value="Active">Active membership</option>
+                  <option value="Expired">Expired membership</option>
+                  <option value="Pending">Awaiting payment</option>
+                </select>
+                <p className="mt-1.5 text-[11px] text-slate-400">
+                  Based on the boxer&apos;s registration and membership expiry.
+                </p>
               </div>
 
-              {/* MEMBERSHIP FILTERS */}
-              <div className="mt-2 flex flex-wrap gap-2">
-                <span className="self-center text-xs font-semibold text-gray-400 mr-1">Membership:</span>
-                {(["All", "Active", "Expired", "Pending"] as MembershipFilter[]).map((f) => (
-                  <button
-                    type="button"
-                    key={f}
-                    onClick={() => setFilterMembership(f)}
-                    className={`rounded-md border px-3 py-2 text-xs font-medium transition ${
-                      filterMembership === f
-                        ? "border-gray-900 bg-gray-900 text-white"
-                        : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
-                    }`}
-                  >
-                    {f}
-                  </button>
-                ))}
+              <div>
+                <label htmlFor="medical-filter" className="mb-2 block text-xs font-semibold text-slate-600">
+                  Medical clearance
+                </label>
+                <select
+                  id="medical-filter"
+                  value={filterMedical}
+                  onChange={(event) => {
+                    const selected = filters.find(
+                      (filter) => filter === event.currentTarget.value
+                    );
+                    if (selected) {
+                      setFilterMedical(selected);
+                      setCurrentPage(1);
+                    }
+                  }}
+                  className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition focus:border-red-400 focus:ring-4 focus:ring-red-50"
+                >
+                  {filters.map((filter) => (
+                    <option key={filter} value={filter}>
+                      {filter === "All" ? "All medical statuses" : filter}
+                    </option>
+                  ))}
+                </select>
+                <p className="mt-1.5 text-[11px] text-slate-400">
+                  Expiring soon means the medical expiry date is within 30 days.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          {/* MAIN TABLE SECTION */}
+          <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+
+            {/* TABLE HEADER */}
+            <div className="border-b border-slate-200 p-4 sm:p-5">
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <div>
+                  <h2 className="text-base font-bold text-slate-900">
+                    Registered boxers
+                  </h2>
+                  <p className="mt-1 text-xs text-slate-500">
+                    {loading
+                      ? "Loading records..."
+                      : `Showing ${firstResult}–${lastResult} of ${filtered.length} matching profiles`}
+                  </p>
+                </div>
               </div>
             </div>
 
@@ -460,11 +601,7 @@ export default function AdminBoxersPage() {
                 </p>
                 <button
                   type="button"
-                  onClick={() => {
-                    setSearch("");
-                    setFilterMedical("All");
-                    setFilterMembership("All");
-                  }}
+                  onClick={clearFilters}
                   className="mt-3 text-sm font-medium text-red-600 hover:underline"
                 >
                   Clear filters
@@ -500,7 +637,7 @@ export default function AdminBoxersPage() {
                     </thead>
 
                     <tbody className="divide-y divide-gray-100">
-                      {filtered.map((boxer) => (
+                      {paginatedBoxers.map((boxer) => (
                         <tr
                           key={boxer.id}
                           className="hover:bg-gray-50"
@@ -546,7 +683,7 @@ export default function AdminBoxersPage() {
                           <td className="px-4 py-3">
                             <div className="space-y-1">
                               <MedicalBadge
-                                status={boxer.medical?.fitnessStatus}
+                                status={getMedicalStatus(boxer)}
                               />
                               {boxer.medical?.expiryDate && (
                                 <p className="whitespace-nowrap text-[11px] text-gray-400">
@@ -588,7 +725,7 @@ export default function AdminBoxersPage() {
 
                 {/* MOBILE AND TABLET LIST */}
                 <div className="divide-y divide-gray-100 lg:hidden">
-                  {filtered.map((boxer) => (
+                  {paginatedBoxers.map((boxer) => (
                     <div key={boxer.id} className="p-4">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
@@ -604,7 +741,7 @@ export default function AdminBoxersPage() {
                         </div>
 
                         <MedicalBadge
-                          status={boxer.medical?.fitnessStatus}
+                          status={getMedicalStatus(boxer)}
                         />
                       </div>
 
@@ -669,8 +806,37 @@ export default function AdminBoxersPage() {
             )}
 
             {!loading && filtered.length > 0 && (
-              <div className="border-t border-gray-200 bg-gray-50 px-4 py-3 text-xs text-gray-500">
-                Showing {filtered.length} of {boxers.length} boxers
+              <div className="flex flex-col gap-3 border-t border-slate-200 bg-slate-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-xs text-slate-500">
+                  Showing {firstResult}–{lastResult} of {filtered.length} matching boxers
+                  <span className="text-slate-400"> ({boxers.length} total)</span>
+                </p>
+                <nav
+                  aria-label="Boxer directory pagination"
+                  className="flex items-center justify-between gap-3 sm:justify-end"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setCurrentPage(Math.max(1, visiblePage - 1))}
+                    disabled={visiblePage === 1}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <ChevronLeft size={15} />
+                    Previous
+                  </button>
+                  <span aria-live="polite" className="min-w-[5rem] text-center text-xs font-medium text-slate-600">
+                    Page {visiblePage} of {totalPages}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setCurrentPage(Math.min(totalPages, visiblePage + 1))}
+                    disabled={visiblePage === totalPages}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Next
+                    <ChevronRight size={15} />
+                  </button>
+                </nav>
               </div>
             )}
           </section>
