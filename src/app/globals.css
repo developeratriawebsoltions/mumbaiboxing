@@ -2673,3 +2673,10 @@ html {
     width: 100%;
   }
 }
+/* Sidebar scroll utility */
+.scrollbar-none {
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}

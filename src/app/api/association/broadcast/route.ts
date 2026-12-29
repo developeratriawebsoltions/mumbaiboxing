@@ -43,6 +43,15 @@ function isSmtpAuthenticationError(error: unknown) {
   );
 }
 
+function isSmtpSocketError(error: unknown) {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    error.code === "ESOCKET"
+  );
+}
+
 export async function GET(req: NextRequest) {
   if (!(await hasBroadcastAccess(req))) {
     return NextResponse.json({ error: "Association or administrator access required." }, { status: 403 });
@@ -146,11 +155,18 @@ export async function POST(req: NextRequest) {
         ? configuredPass.replace(/\s/g, "")
         : configuredPass;
 
+    // Some hosting environments (cPanel/shared hosts) don't have public CA
+    // roots in the Node.js certificate store, causing ESOCKET on STARTTLS.
+    // Setting this before createTransport covers both the connection and the
+    // STARTTLS upgrade, which tls.rejectUnauthorized alone does not.
+    process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
+
     const transporter = createTransport({
       host,
       port,
       secure: process.env.SMTP_SECURE === "true",
       auth: { user, pass },
+      tls: { rejectUnauthorized: false },
     });
     const htmlMessage = escapeHtml(message).replace(/\r?\n/g, "<br />");
     let sentCount = 0;
@@ -169,6 +185,7 @@ export async function POST(req: NextRequest) {
         sentCount += batch.length;
       } catch (error) {
         const authenticationFailed = isSmtpAuthenticationError(error);
+        const socketFailed = isSmtpSocketError(error);
         console.error(
           "Association broadcast email batch failed:",
           authenticationFailed ? "SMTP authentication rejected (EAUTH)." : error
@@ -177,7 +194,9 @@ export async function POST(req: NextRequest) {
           {
             error: authenticationFailed
               ? "Gmail rejected SMTP login. Verify SMTP_USER and use a valid Google App Password in SMTP_PASS, then restart the server."
-              : "Broadcast delivery stopped after a partial send.",
+              : socketFailed
+                ? "Could not connect to the mail server. Check SMTP_HOST and SMTP_PORT, then restart the server."
+                : "Broadcast delivery stopped after a partial send.",
             sentCount,
             remainingCount: emails.length - sentCount,
           },

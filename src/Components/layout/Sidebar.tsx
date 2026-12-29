@@ -552,7 +552,7 @@ export default function Sidebar({
           BRAND
           =================================================== */}
 
-      <div className="shrink-0 px-6 pt-8 pb-7">
+      <div className="shrink-0 px-6 pt-6 pb-5">
         <Link
           href={brandHref}
           className="block"
@@ -574,20 +574,20 @@ export default function Sidebar({
           NAVIGATION
           =================================================== */}
 
-      <nav className="flex-1 overflow-hidden px-3 pb-5">
+      <nav className="flex-1 overflow-y-auto overflow-x-hidden px-3 pb-3 scrollbar-none">
         {menu.map((section) => (
           <div
             key={section.group}
-            className="mb-7"
+            className="mb-5"
           >
             {/* Section title */}
 
             <p
               className="
                 px-3
-                mb-3
-                text-[12px]
-                font-medium
+                mb-1.5
+                text-[11px]
+                font-semibold
                 uppercase
                 tracking-[0.08em]
                 text-slate-400
@@ -598,7 +598,7 @@ export default function Sidebar({
 
             {/* Menu items */}
 
-            <div className="space-y-1">
+            <div className="space-y-0.5">
               {section.items.map((item) => {
                 const isActive = item === activeItem;
 
@@ -613,11 +613,11 @@ export default function Sidebar({
                       "group",
                       "flex",
                       "items-center",
-                      "gap-4",
+                      "gap-3",
                       "rounded-xl",
                       "px-3",
-                      "py-3",
-                      "text-[15px]",
+                      "py-2",
+                      "text-[14px]",
                       "font-medium",
                       "transition-all",
                       "duration-200",
@@ -640,8 +640,8 @@ export default function Sidebar({
 
                     <span
                       className={[
-                        "w-6",
-                        "h-6",
+                        "w-5",
+                        "h-5",
                         "shrink-0",
                         "flex",
                         "items-center",
@@ -654,7 +654,7 @@ export default function Sidebar({
                       ].join(" ")}
                     >
                       <Icon
-                        size={20}
+                        size={18}
                         strokeWidth={1.9}
                       />
                     </span>
