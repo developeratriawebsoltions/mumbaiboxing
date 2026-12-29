@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 
 import {
@@ -18,59 +18,84 @@ import {
 } from "lucide-react";
 
 
-/* =========================================================
-   ACADEMY DATA
+type Academy = {
+  id: number;
+  name: string;
+  location: string;
+  taluka: string;
+  address: string;
+  contactPerson: string;
+  phone: string;
+  status: string;
+};
 
-   Edit this array whenever you want to add/update academies.
-
-   No database or API is required for this public page.
-   ========================================================= */
-
-const academies = [
-  {
-    id: 1,
-    name: "NBDABA Academy",
-    location: "Andheri",
-    taluka: "Andheri",
-    address: "Andheri, Mumbai, Maharashtra",
-    contactPerson: "—",
-    phone: "—",
-    status: "Active",
-  },
-
-  {
-    id: 2,
-    name: "Example Boxing Club",
-    location: "Borivali",
-    taluka: "Borivali",
-    address: "Borivali, Mumbai, Maharashtra",
-    contactPerson: "—",
-    phone: "—",
-    status: "Active",
-  },
-
-  // Add more academies below.
-  //
-  // {
-  //   id: 3,
-  //   name: "New Boxing Academy",
-  //   location: "Kurla",
-  //   taluka: "Kurla",
-  //   address: "Kurla, Mumbai, Maharashtra",
-  //   contactPerson: "Coach Name",
-  //   phone: "+91 XXXXX XXXXX",
-  //   status: "Active",
-  // },
-];
+type PublicAcademy = {
+  id: number;
+  name: string;
+  address: string | null;
+  phone: string | null;
+};
 
 /* =========================================================
    PAGE
    ========================================================= */
 
 export default function AcademiesPage() {
+  const [academies, setAcademies] = useState<Academy[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [selectedTaluka, setSelectedTaluka] =
     useState("All");
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadAcademies() {
+      try {
+        const response = await fetch("/api/public/academies", {
+          signal: controller.signal,
+          cache: "no-store",
+        });
+
+        if (!response.ok) {
+          throw new Error("Unable to load registered academies.");
+        }
+
+        const records = (await response.json()) as PublicAcademy[];
+        setAcademies(
+          records.map((academy) => {
+            const address = academy.address?.trim() || "";
+            const location =
+              address.split(",")[0]?.trim() || "Location not provided";
+
+            return {
+              id: academy.id,
+              name: academy.name,
+              location,
+              taluka: location,
+              address: address || "Address not provided",
+              contactPerson: "—",
+              phone: academy.phone?.trim() || "—",
+              status: "Active",
+            };
+          })
+        );
+        setLoadError(null);
+      } catch {
+        if (!controller.signal.aborted) {
+          setLoadError("Registered academies are temporarily unavailable.");
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    void loadAcademies();
+    return () => controller.abort();
+  }, []);
 
   /* -------------------------------------------------------
      UNIQUE TALUKAS
@@ -85,7 +110,7 @@ export default function AcademiesPage() {
       "All",
       ...Array.from(new Set(values)),
     ];
-  }, []);
+  }, [academies]);
 
   /* -------------------------------------------------------
      FILTERED ACADEMIES
@@ -119,7 +144,7 @@ export default function AcademiesPage() {
         matchesTaluka
       );
     });
-  }, [search, selectedTaluka]);
+  }, [academies, search, selectedTaluka]);
 
   const activeAcademies =
     academies.filter(
@@ -258,7 +283,7 @@ export default function AcademiesPage() {
               icon={
                 <Building2 size={19} />
               }
-              value={academies.length}
+              value={loading ? "—" : academies.length}
               label="Affiliated Clubs"
             />
 
@@ -266,7 +291,7 @@ export default function AcademiesPage() {
               icon={
                 <CheckCircle2 size={19} />
               }
-              value={activeAcademies}
+              value={loading ? "—" : activeAcademies}
               label="Active Affiliations"
             />
 
@@ -274,7 +299,7 @@ export default function AcademiesPage() {
               icon={
                 <MapPin size={19} />
               }
-              value={locations}
+              value={loading ? "—" : locations}
               label="Locations"
             />
 
@@ -424,19 +449,27 @@ export default function AcademiesPage() {
 
                 <p className="text-sm text-slate-600">
 
-                  Showing{" "}
+                  {loading ? (
+                    "Loading registered academies..."
+                  ) : loadError ? (
+                    loadError
+                  ) : (
+                    <>
+                      Showing{" "}
 
-                  <span className="font-bold text-slate-300">
-                    {filteredAcademies.length}
-                  </span>{" "}
+                      <span className="font-bold text-slate-300">
+                        {filteredAcademies.length}
+                      </span>{" "}
 
-                  of{" "}
+                      of{" "}
 
-                  <span className="font-bold text-slate-300">
-                    {academies.length}
-                  </span>{" "}
+                      <span className="font-bold text-slate-300">
+                        {academies.length}
+                      </span>{" "}
 
-                  affiliated clubs
+                      affiliated clubs
+                    </>
+                  )}
 
                 </p>
 
@@ -769,7 +802,7 @@ export default function AcademiesPage() {
                 EMPTY STATE
             ================================================= */}
 
-            {filteredAcademies.length ===
+            {!loading && !loadError && filteredAcademies.length ===
               0 && (
 
               <div className="mt-8 rounded-[26px] border border-dashed border-white/10 bg-[#05070a] px-6 py-20 text-center">
@@ -800,6 +833,15 @@ export default function AcademiesPage() {
 
               </div>
 
+            )}
+
+            {loadError && (
+              <div
+                role="alert"
+                className="mt-8 rounded-[26px] border border-red-500/20 bg-red-500/[0.05] px-6 py-10 text-center text-sm text-red-300"
+              >
+                {loadError}
+              </div>
             )}
 
           </section>

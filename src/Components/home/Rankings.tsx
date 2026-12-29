@@ -31,6 +31,8 @@ type Ranking = {
   } | null;
   points: number;
   tournaments: number;
+  provisionalPoints?: number;
+  pendingTournaments?: number;
   medals: {
     gold: number;
     silver: number;
@@ -126,8 +128,8 @@ export default function RankingsPage() {
 
         const url =
           seasonFilter === "all"
-            ? "/api/rankings?season=all"
-            : "/api/rankings";
+            ? "/api/rankings?season=all&includePending=true"
+            : "/api/rankings?includePending=true";
 
         const response = await fetch(url, {
           cache: "no-store",
@@ -345,9 +347,9 @@ export default function RankingsPage() {
 
 
 <p className="mt-7 max-w-[850px] text-lg leading-8 text-slate-400 sm:text-xl sm:leading-9 lg:text-2xl">
-  Explore verified athlete performances across tournaments, weight
-  categories, medals, and ranking points. Every ranking reflects
-  approved tournament results recorded by the Mumbai Boxing Association.
+  Explore athlete performances across tournaments, weight categories,
+  medals, and ranking points. Academy/coach-verified results appear
+  provisionally until association approval.
 </p>
 
 
@@ -685,6 +687,11 @@ export default function RankingsPage() {
                               {ranking.academy?.name ||
                                 "North Bombay District Amateur Boxing Association (NBDABA)"}
                             </p>
+                            {ranking.pendingTournaments ? (
+                              <p className="mt-1 text-[9px] font-bold text-amber-400">
+                                Provisional · awaiting association approval
+                              </p>
+                            ) : null}
 
                           </div>
 
@@ -701,6 +708,11 @@ export default function RankingsPage() {
                             <p className="mt-1 text-3xl font-black text-white">
                               {ranking.points}
                             </p>
+                            {ranking.provisionalPoints ? (
+                              <p className="mt-1 text-[9px] font-semibold text-amber-400">
+                                {ranking.provisionalPoints} provisional
+                              </p>
+                            ) : null}
 
                           </div>
 
@@ -837,7 +849,8 @@ export default function RankingsPage() {
                 </p>
 
                 <p className="mt-2 text-xs text-slate-600">
-                  Rankings will appear here once data is available.
+                  Rankings appear after academy/coach verification; entries
+                  remain provisional until association approval.
                 </p>
 
               </div>
@@ -900,6 +913,11 @@ export default function RankingsPage() {
                               {ranking.membershipId ||
                                 "Membership ID unavailable"}
                             </p>
+                            {ranking.pendingTournaments ? (
+                              <p className="mt-1 text-[9px] font-bold text-amber-400">
+                                Provisional · awaiting association approval
+                              </p>
+                            ) : null}
 
                           </div>
 
@@ -955,6 +973,11 @@ export default function RankingsPage() {
                           <p className="text-base font-black text-red-500">
                             {ranking.points}
                           </p>
+                          {ranking.provisionalPoints ? (
+                            <p className="mt-1 text-[9px] font-semibold text-amber-400">
+                              {ranking.provisionalPoints} provisional
+                            </p>
+                          ) : null}
 
                           <p className="text-[8px] font-bold uppercase tracking-[0.12em] text-slate-700">
                             points
@@ -1002,6 +1025,11 @@ export default function RankingsPage() {
                                 {ranking.academy?.name ||
                                   "North Bombay District Amateur Boxing Association (NBDABA)"}
                               </p>
+                              {ranking.pendingTournaments ? (
+                                <p className="mt-1 text-[9px] font-bold text-amber-400">
+                                  Provisional · awaiting association approval
+                                </p>
+                              ) : null}
 
                             </div>
 
@@ -1012,6 +1040,11 @@ export default function RankingsPage() {
                             <p className="text-base font-black text-red-500">
                               {ranking.points}
                             </p>
+                            {ranking.provisionalPoints ? (
+                              <p className="mt-1 text-[9px] font-semibold text-amber-400">
+                                {ranking.provisionalPoints} provisional
+                              </p>
+                            ) : null}
 
                             <p className="text-[8px] font-bold uppercase tracking-[0.1em] text-slate-700">
                               pts
@@ -1247,8 +1280,8 @@ export default function RankingsPage() {
 
             <p className="mt-5 max-w-[750px] text-[15px] leading-7 text-slate-400 sm:text-base sm:leading-8">
               Points are awarded according to tournament level and verified
-              finishing position. Approved tournament history contributes to
-              an athlete&apos;s ranking score.
+              result, including participation. Approved tournament history
+              contributes to an athlete&apos;s ranking score.
             </p>
 
           </div>

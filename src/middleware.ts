@@ -65,6 +65,7 @@ const ROLE_ALLOWED: Record<string, string[]> = {
     "/dashboard/admin/coaches",
     "/dashboard/admin/academies",
     "/dashboard/admin/tournaments",
+    "/dashboard/association",
     "/dashboard/documents",
   ],
 
@@ -92,6 +93,10 @@ const ROLE_ALLOWED: Record<string, string[]> = {
     "/dashboard/association",
     "/dashboard/school",
     "/dashboard/taluka",
+  ],
+
+  association: [
+    "/dashboard/association",
   ],
 };
 

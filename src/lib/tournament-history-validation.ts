@@ -162,14 +162,12 @@ export function validateTournamentHistorySubmission(
     };
   }
 
-  if (medal !== "NONE") {
-    const normalizedType = tournamentType.value?.toUpperCase();
-    if (!normalizedType || !TOURNAMENT_TYPES.has(normalizedType)) {
-      return {
-        success: false,
-        error: "Choose a tournament level to claim a medal and ranking points.",
-      };
-    }
+  const normalizedType = tournamentType.value?.toUpperCase();
+  if (!normalizedType || !TOURNAMENT_TYPES.has(normalizedType)) {
+    return {
+      success: false,
+      error: "Choose a valid tournament level to calculate ranking points.",
+    };
   }
 
   return {
@@ -178,7 +176,7 @@ export function validateTournamentHistorySubmission(
       tournamentName,
       location: location.value,
       tournamentDate,
-      tournamentType: tournamentType.value?.toUpperCase() ?? null,
+      tournamentType: normalizedType,
       weightCategory: weightCategory.value,
       result: result.value,
       medal,

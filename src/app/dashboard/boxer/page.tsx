@@ -1142,7 +1142,9 @@ export default function BoxerDashboard() {
                   ================================================= */}
 
               <div
+                id="profile"
                 className="
+                  scroll-mt-6
                   bg-white
                   rounded-[24px]
                   border
@@ -2472,8 +2474,10 @@ export default function BoxerDashboard() {
                     </p>
 
                     <p className="text-sm text-slate-400 mt-1">
-                      Add tournaments you played in the past for Super Admin
-                      verification.
+                      Submit a past tournament result for academy or coach
+                      verification and final association approval. Approved
+                      results earn points in their tournament season. Select
+                      All Time in Rankings to see older results.
                     </p>
 
                     <button
@@ -2898,8 +2902,9 @@ export default function BoxerDashboard() {
                       After submission, your record will remain{" "}
                       <strong>Awaiting Academy / Coach Verification</strong>{" "}
                       before it is sent to the association for final approval.
-                      Medal and placing claims need official proof;
-                      participation-only records do not earn ranking points.
+                      Approved results earn ranking points based on tournament
+                      level and result. Medal and placing claims need official
+                      proof.
                     </div>
 
                     <ol
@@ -3039,13 +3044,13 @@ export default function BoxerDashboard() {
                           "
                         />
                       </div>
-
                       <div>
                         <label className="block text-sm font-semibold text-slate-700 mb-2">
-                          Tournament Type
+                          Tournament Type *
                         </label>
 
                         <select
+                          required
                           value={historyForm.tournamentType}
                           onChange={(event) =>
                             setHistoryForm((current) => ({
@@ -3069,7 +3074,7 @@ export default function BoxerDashboard() {
                             focus:ring-red-50
                           "
                         >
-                          <option value="">Select level (optional)</option>
+                          <option value="">Select tournament level</option>
                           <option value="DISTRICT">District</option>
                           <option value="STATE">State</option>
                           <option value="NATIONAL">National</option>

@@ -21,6 +21,7 @@ import {
   ChevronDown,
   ClipboardCheck,
   ClipboardPenLine,
+  Mail,
 } from "lucide-react";
 
 type MenuItem = {
@@ -95,7 +96,7 @@ const MENUS: Record<string, MenuSection[]> = {
           icon: Trophy,
         },
         {
-          name: "Tournament Review",
+          name: "Association Verification",
           href: "/dashboard/admin/tournament-history",
           icon: ClipboardCheck,
         },
@@ -103,6 +104,11 @@ const MENUS: Record<string, MenuSection[]> = {
           name: "Documents",
           href: "/dashboard/documents",
           icon: FileText,
+        },
+        {
+          name: "Broadcast Email",
+          href: "/dashboard/association",
+          icon: Mail,
         },
       ],
     },
@@ -158,9 +164,32 @@ const MENUS: Record<string, MenuSection[]> = {
           icon: Trophy,
         },
         {
+          name: "Association Verification",
+          href: "/dashboard/admin/tournament-history",
+          icon: ClipboardCheck,
+        },
+        {
           name: "Document Review",
           href: "/dashboard/documents",
           icon: FileText,
+        },
+        {
+          name: "Broadcast Email",
+          href: "/dashboard/association",
+          icon: Mail,
+        },
+      ],
+    },
+  ],
+
+  association: [
+    {
+      group: "Communications",
+      items: [
+        {
+          name: "Broadcast Email",
+          href: "/dashboard/association",
+          icon: Mail,
         },
       ],
     },
@@ -187,7 +216,7 @@ const MENUS: Record<string, MenuSection[]> = {
       items: [
         {
           name: "My Profile",
-          href: "/dashboard/boxer",
+          href: "/dashboard/boxer#profile",
           icon: UserRound,
         },
         {
@@ -251,7 +280,7 @@ const MENUS: Record<string, MenuSection[]> = {
       items: [
         {
           name: "My Profile",
-          href: "/dashboard/coach",
+          href: "/dashboard/coach#profile",
           icon: UserRound,
         },
         {
@@ -284,11 +313,6 @@ const MENUS: Record<string, MenuSection[]> = {
           name: "Tournaments",
           href: "/dashboard/tournament",
           icon: Trophy,
-        },
-        {
-          name: "Rankings",
-          href: "/dashboard/ranking",
-          icon: BarChart3,
         },
         {
           name: "Payment Receipts",
@@ -411,6 +435,7 @@ export default function Sidebar({
   const [role, setRole] = useState(propRole ?? "");
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
+  const [currentHash, setCurrentHash] = useState("");
 
   /* =======================================================
      LOAD CURRENT USER
@@ -426,6 +451,14 @@ export default function Sidebar({
       })
       .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    const updateHash = () => setCurrentHash(window.location.hash);
+    updateHash();
+    window.addEventListener("hashchange", updateHash);
+
+    return () => window.removeEventListener("hashchange", updateHash);
+  }, [path]);
 
   /* =======================================================
      LOGOUT
@@ -447,6 +480,14 @@ export default function Sidebar({
   const normalizedRole = role.toLowerCase();
 
   const menu = MENUS[normalizedRole] ?? [];
+  const normalizedPath = path.replace(/\/+$/, "") || "/";
+  const activeItem = menu
+    .flatMap((section) => section.items)
+    .find((item) => {
+      const [itemPath, itemHash] = item.href.split("#");
+      if (itemPath !== normalizedPath) return false;
+      return itemHash ? currentHash === `#${itemHash}` : currentHash === "";
+    });
 
   /* =======================================================
      USER INITIAL
@@ -481,6 +522,8 @@ export default function Sidebar({
         ? "/dashboard/superadmin"
         : normalizedRole === "referee_judge"
           ? "/dashboard/referee-judge"
+          : normalizedRole === "association"
+            ? "/dashboard/association"
           : "/dashboard";
 
   /* =======================================================
@@ -557,7 +600,7 @@ export default function Sidebar({
 
             <div className="space-y-1">
               {section.items.map((item) => {
-                const isActive = path === item.href;
+                const isActive = item === activeItem;
 
                 const Icon = item.icon;
 
@@ -565,6 +608,7 @@ export default function Sidebar({
                   <Link
                     key={`${item.href}-${item.name}`}
                     href={item.href}
+                    aria-current={isActive ? "page" : undefined}
                     className={[
                       "group",
                       "flex",

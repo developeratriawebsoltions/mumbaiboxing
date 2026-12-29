@@ -26,11 +26,11 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    if (payload.role !== "superadmin") {
+    if (!["admin", "superadmin"].includes(payload.role)) {
       return NextResponse.json(
         {
           success: false,
-          message: "Super Admin access required",
+          message: "Admin access required",
         },
         { status: 403 }
       );

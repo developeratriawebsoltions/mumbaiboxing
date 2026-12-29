@@ -9,6 +9,7 @@ const ROLE_REDIRECT: Record<string, string> = {
   coach: "/dashboard/coach",
   academy: "/dashboard/academy",
   referee_judge: "/dashboard/referee-judge",
+  association: "/dashboard/association",
 };
 
 export default async function DashboardPage() {
