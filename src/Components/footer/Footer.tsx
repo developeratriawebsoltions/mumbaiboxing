@@ -24,9 +24,9 @@ const footerLinks = [
     links: [
       { label: "About Us", href: "/about" },
       { label: "Governance & Committees", href: "/governance" },
-      { label: "Official Notices", href: "/news" },
       { label: "Tournaments", href: "/events" },
-      { label: "News & Updates", href: "/news" },
+      { label: "Previous Events", href: "/previous-events" },
+      { label: "News", href: "/news" },
       { label: "Contact Us", href: "/contact" },
       { label: "Grievance Cell", href: "/grievance" },
     ],
