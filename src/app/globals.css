@@ -2482,6 +2482,17 @@ html {
   outline-offset: 3px;
 }
 
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: none;
+}
+
+.admin-boxer-filters input:focus,
+.admin-boxer-filters select:focus {
+  box-shadow: none;
+}
+
 /* =========================================================
    REDUCED MOTION
    ========================================================= */

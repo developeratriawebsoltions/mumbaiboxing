@@ -353,11 +353,11 @@ function AdminDashboardContent() {
         <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="p-6 border-b border-slate-100">
             <h2 className="text-lg font-bold text-slate-900">
-              Membership Overview
+              Boxer Membership Overview
             </h2>
 
             <p className="text-sm text-slate-500 mt-1">
-              Current member registration status
+              Boxer membership status. Select a count to view matching boxers.
             </p>
           </div>
 
@@ -392,7 +392,7 @@ function AdminDashboardContent() {
               <div className="flex items-center gap-2 text-amber-600">
                 <Clock3 className="w-5 h-5" />
                 <span className="text-xs font-bold uppercase tracking-wide">
-                  Pending
+                  Payment pending
                 </span>
               </div>
 
