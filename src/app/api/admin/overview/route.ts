@@ -161,7 +161,7 @@ export async function GET(req: NextRequest) {
         orderBy: {
           createdAt: "desc",
         },
-        take: 8,
+        take: 5,
         select: {
           id: true,
           email: true,

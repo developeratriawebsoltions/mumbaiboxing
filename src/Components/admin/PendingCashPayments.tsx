@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import {
   AlertTriangle,
+  ArrowRight,
   CheckCircle2,
   Clock3,
   IndianRupee,
@@ -23,7 +25,11 @@ type PendingPayment = {
   receiptRetry?: boolean;
 };
 
-export default function PendingCashPayments() {
+export default function PendingCashPayments({
+  compact = false,
+}: {
+  compact?: boolean;
+}) {
   const [payments, setPayments] = useState<PendingPayment[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -35,6 +41,8 @@ export default function PendingCashPayments() {
   const [confirmationAction, setConfirmationAction] = useState<
     "approve" | "reject"
   >("approve");
+
+  const visiblePayments = compact ? payments.slice(0, 5) : payments;
 
   const fetchPayments = useCallback(async () => {
     const response = await fetch("/api/admin/offline-payments", {
@@ -180,29 +188,40 @@ export default function PendingCashPayments() {
             Confirm cash only after receiving it. Membership cash payments activate accounts; tournament cash payments confirm event registrations and send a receipt by email.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            setLoading(true);
-            setError("");
-            fetchPayments()
-              .then(setPayments)
-              .catch((loadError: unknown) => {
-                console.error(loadError);
-                setError(
-                  loadError instanceof Error
-                    ? loadError.message
-                    : "Could not load cash payment requests."
-                );
-              })
-              .finally(() => setLoading(false));
-          }}
-          disabled={loading}
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
-        >
-          <RefreshCw size={15} className={loading ? "animate-spin" : ""} />
-          Refresh
-        </button>
+        <div className="flex shrink-0 items-center gap-2">
+          {compact && (
+            <Link
+              href="/dashboard/admin/offline-payments"
+              className="inline-flex items-center gap-1 rounded-xl px-3 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-50"
+            >
+              View all
+              <ArrowRight size={14} />
+            </Link>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              setLoading(true);
+              setError("");
+              fetchPayments()
+                .then(setPayments)
+                .catch((loadError: unknown) => {
+                  console.error(loadError);
+                  setError(
+                    loadError instanceof Error
+                      ? loadError.message
+                      : "Could not load cash payment requests."
+                  );
+                })
+                .finally(() => setLoading(false));
+            }}
+            disabled={loading}
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+          >
+            <RefreshCw size={15} className={loading ? "animate-spin" : ""} />
+            Refresh
+          </button>
+        </div>
       </div>
 
       {error && (
@@ -229,7 +248,7 @@ export default function PendingCashPayments() {
         </div>
       ) : (
         <ul className="divide-y divide-slate-100">
-          {payments.map((payment) => (
+          {visiblePayments.map((payment) => (
             <li
               key={payment.id}
               className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6"
